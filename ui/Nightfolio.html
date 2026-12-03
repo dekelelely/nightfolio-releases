@@ -1,0 +1,1383 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0c10"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YPg5Cb6QA2EehzA5q1oHP5qifyJCqnMR4bvLkAZOiDk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><title>Nightfolio · Personal health journal</title><style>
+/* Nightfolio 1.3 — "night paper": a bedside journal. Warm ink, one lamp-amber accent, serif readings, hairline rules instead of cards. System type only (CSP forbids remote fonts). */
+:root{color-scheme:dark;
+  --bg:#0b0c10;--surface:#13151b;--raised:#1a1d25;--hover:#232733;--line:#2a2f3b;--line-soft:#1e222b;
+  --ink:#f3f5f9;--dim:#c5cad6;--muted:#9aa2b3;
+  --moon:#8ab4ff;--moon-deep:#5d86d6;--moon-wash:#16233f;
+  --accent:#8ab4ff;--accent-ink:#08121f;--sage:#6fd3c6;--dusk:#9db4f0;--rose:#ff9d9d;
+  --teal:var(--sage);--green:var(--sage);--amber:#f0a73a;
+  --glass:rgba(255,255,255,.075);--glass-strong:rgba(255,255,255,.16);--glass-line:rgba(255,255,255,.14);--glass-hi:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -10px 18px -12px rgba(255,255,255,.07),0 10px 26px -14px rgba(0,0,0,.75);--blur:blur(26px) saturate(1.8);
+  --r-lg:28px;--r-md:14px;--r-sm:8px;--tabs:72px;--ease:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+  --serif:ui-serif,"Noto Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  font-family:"Samsung Sans",Roboto,"Segoe UI",system-ui,sans-serif;
+  color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scrollbar-color:#2b303b transparent;scrollbar-width:thin;overscroll-behavior:none;caret-color:var(--accent)}
+button,a,nav,.appbar,#tabs{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+dialog{overscroll-behavior:contain}
+body{margin:0;line-height:1.55;background:linear-gradient(180deg,var(--wash,#121a2b) 0%,var(--bg) 64%) fixed,var(--bg);min-height:100vh}
+body[data-page=overview]{--wash:#14213a}body[data-page=sleep]{--wash:#1d1b4a}body[data-page=activity]{--wash:#0f3030}body[data-page=workouts]{--wash:#3a230f}
+body[data-page=recovery]{--wash:#2b1a33}body[data-page=analytics]{--wash:#16273a}body[data-page=health-history]{--wash:#10302a}body[data-page=insights]{--wash:#2c2614}body[data-page=settings]{--wash:#1c212d}
+::selection{background:var(--accent);color:var(--accent-ink)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2b303b;border-radius:8px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font-weight:650;text-wrap:balance}
+h1{font-size:2.2rem;letter-spacing:-.032em;line-height:1.1}
+h2{font-size:1.2rem;letter-spacing:-.018em;line-height:1.3}
+h3{font-size:1rem;font-weight:600}
+p{color:var(--dim);max-width:62ch;font-size:1.04rem;line-height:1.5}
+small,.meta,.legend,.crumb{font-size:.8rem;color:var(--muted)}
+.muted{color:var(--muted)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit;max-width:100%}
+button,select,input[type=date],input[type=number],input[type=password],.field input:not([type]){
+  min-height:48px;background:var(--glass);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:8px 18px;box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+button,a,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color 160ms var(--ease),border-color 160ms var(--ease),transform 160ms var(--ease)}
+button:active,#nav a:active,#tabs a:active,.measuregrid a:active,.sheetlist a:active,.measurement:active{transform:scale(.97)}
+#nav a,#tabs a,.measuregrid a,.sheetlist a,.measurement{transition:transform 160ms var(--ease),background-color 160ms var(--ease),border-color 160ms var(--ease)}
+.measurement:active{transform:scale(.99)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-sm)}
+.skip{position:fixed;top:-80px;left:12px;z-index:30;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:var(--r-sm)}
+.skip:focus{top:10px}
+svg.i{flex:none;display:block}
+
+/* controls */
+.primary{background:var(--ink);color:#0b0d12;border-color:var(--ink);font-weight:650;box-shadow:inset 0 1px 0 #ffffffcc,0 8px 20px -10px rgba(0,0,0,.8)}
+.secondary{background:var(--glass)}
+.plain,.iconbtn,.heat button,.weekbar,.workoutrow,.sheetlist a,.sheetlist button{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.plain{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;padding:8px 10px;color:var(--dim);font-size:.9rem;min-height:44px}
+.iconbtn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border-color:transparent;color:var(--dim)}
+.buttons,.chiprow,.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg-wrap{flex:1 1 100%}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:3px;border:1px solid rgba(255,255,255,.05);border-radius:20px;background:var(--glass);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.seg button{min-height:44px;padding:0 2px;border:0;border-radius:17px;font-size:.82rem;font-weight:560;color:var(--dim);background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.seg button[aria-pressed=true]{background:var(--glass-strong);color:var(--accent);font-weight:680;box-shadow:var(--glass-hi),0 2px 8px -2px #0008}
+.field{display:grid;gap:6px;color:var(--muted);font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.field input,.field select{letter-spacing:0;text-transform:none;font-size:.95rem;font-weight:400}
+.field input,.field select{color:var(--ink);width:100%}
+.toolbar{align-items:end;margin:14px 0}
+.toolbar .field{flex:1 1 140px}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa2b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input[type=date]{color-scheme:dark}
+@media(hover:hover){button:hover:not(:disabled){background:var(--hover)}.primary:hover:not(:disabled){background:#fff}.plain:hover:not(:disabled),.iconbtn:hover:not(:disabled){color:var(--ink);background:var(--raised)}}
+
+/* glass: neutral tint, strong blur, bright specular edge */
+.upd,.navdate,.seg,.buttons button:not(.primary):not(.plain){position:relative}
+.upd::after,.navdate::after,.seg::after,#tabs::after,dialog.sheet::after,.buttons button:not(.primary):not(.plain)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.09) 32%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.34));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* chrome */
+.brandmark{display:inline-block;width:18px;height:22px;border-radius:50%;border:1.5px solid var(--accent);transform:rotate(27deg);position:relative;overflow:hidden;flex:none}
+.brandmark:after{content:"";position:absolute;inset:-2px 7px -2px -4px;border-radius:50%;background:var(--accent)}
+.wordmark{display:flex;align-items:center;gap:11px;font-size:1.25rem;font-weight:650;letter-spacing:-.03em}
+#rail{width:224px;position:fixed;inset:0 auto 0 0;background:var(--bg);border-right:1px solid var(--line-soft);padding:30px 14px 22px;display:flex;flex-direction:column;z-index:3;overflow:auto}
+#rail>.wordmark{padding-left:10px;margin-bottom:36px}
+nav{display:grid;gap:1px}
+#nav a{display:flex;align-items:center;gap:13px;border-radius:var(--r-md);min-height:46px;padding:8px 13px;font-size:.93rem;color:var(--dim)}
+#nav a[aria-current]{background:#ffffff09;color:var(--ink)}
+#nav a[aria-current] svg{color:var(--accent)}
+#nav a:nth-child(6){margin-top:14px}
+.railfoot{margin-top:auto;display:grid;gap:10px}
+.railfoot .upd{width:100%;justify-content:flex-start;gap:10px;padding:0 16px;height:46px;border-radius:var(--r-md)}
+.appbar,#tabs{display:none}
+main{margin-left:224px;padding:0 clamp(28px,5vw,80px) 56px;max-width:1180px}
+main:focus,#main:focus-visible{outline:none}
+[hidden]{display:none!important}
+#device{display:none}
+
+.titlebar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:34px 0 18px}
+.titlebar h1{font-size:2.4rem}
+.navdate{display:inline-flex;align-items:center;gap:0;border:1px solid rgba(255,255,255,.05);border-radius:999px;background:var(--glass);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);padding:2px}
+.navdate .iconbtn{width:44px;min-width:44px;height:44px;min-height:44px;border-radius:50%;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;background:transparent}
+.navdate input{background:transparent;border:0;min-height:44px;padding:0 6px;font-weight:600;font-size:1rem;text-align:center;width:150px;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#fixture:not(:empty){margin:6px 0 0}
+.flag{color:var(--accent);font-size:.78rem;background:none;padding:0}
+.flag:empty{display:none}
+
+/* sections: rules, not boxes */
+.section{margin:22px 0}
+.sectionhead,.linehead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:0}
+.sectionhead{margin:34px 0 8px;border-top:1px solid var(--line);padding-top:14px}
+.linehead h2{margin:0}
+.textlink,.linehead .plain{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:var(--dim);font-size:.86rem;font-weight:560;padding:0 4px}
+.textlink:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.panel{border-top:1px solid var(--line);padding:18px 0 4px}
+.row,.formrow,.metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line-soft);min-height:56px;padding:10px 0}
+.row:last-child,.formrow:last-child,.metrics>div:last-child{border-bottom:0}
+.row small,.formrow small{display:block}
+.row strong,dd{font-weight:560}
+.metrics{margin-top:4px}.metrics dt{color:var(--dim);font-size:.93rem}.metrics dd{text-align:right;font-size:.93rem}
+.empty{color:var(--dim);font-size:.92rem;margin:12px 0;padding:6px 0 6px 0;font-weight:400}
+.summary{margin:8px 0 16px}
+details{margin:14px 0;border-top:1px solid var(--line-soft)}
+summary{padding:14px 0;color:var(--dim);font-size:.9rem;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa2b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform 200ms var(--ease)}
+details[open] summary:after{transform:rotate(180deg)}
+
+/* overview */
+.overview-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);grid-template-areas:"night week" "daily side";column-gap:56px;row-gap:12px}
+.night-sheet{grid-area:night}.week-sheet{grid-area:week}.daysheet{grid-area:daily}.sidesheet{grid-area:side}
+.night-sheet,.week-sheet{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:28px;padding:20px 22px 22px}
+.daysheet,.sidesheet>section{padding:8px 0 16px}
+.daysheet,.sidesheet>section{border-top:1px solid var(--line)}
+.sidesheet{display:grid;gap:12px;align-content:start}
+.sidesheet .sectionhead{margin:0 0 6px;border-top:0;padding-top:0}.sidesheet .section{margin:6px 0 0}
+.reading{font-family:var(--serif);font-size:clamp(4.4rem,21vw,6.4rem);font-weight:400;line-height:.98;letter-spacing:-.035em;margin:12px 0 10px}
+.reading small,.weekly-summary strong small,.measurement strong small{font-family:system-ui,sans-serif;font-size:.26em;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:0 .45em 0 .08em}
+.verdict{font-size:1.28rem;font-weight:620;line-height:1.3;letter-spacing:-.022em;color:var(--dim);margin:0 0 8px;max-width:24ch}
+.verdict .hl{color:var(--accent);font-weight:650}
+.reading-note,.weekly-summary span{font-size:.85rem;color:var(--muted)}
+.weekly-summary{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.weekly-summary strong{font-family:var(--serif);font-size:1.8rem;font-weight:500}
+.weekbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px;border-bottom:1px solid var(--line)}
+.weekbar{border:0;background:transparent;padding:0;display:grid;gap:7px;text-align:center;border-radius:0;min-height:0}
+.bartrack{display:flex;align-items:flex-end;justify-content:center;height:92px}
+.bartrack i{display:block;width:100%;max-width:18px;background:#3b4254;border-radius:2px 2px 0 0;transform-origin:bottom}
+.enter .bartrack i{animation:grow 480ms var(--ease) both}
+.enter .weekbar:nth-child(2) i{animation-delay:30ms}.enter .weekbar:nth-child(3) i{animation-delay:60ms}.enter .weekbar:nth-child(4) i{animation-delay:90ms}.enter .weekbar:nth-child(5) i{animation-delay:120ms}.enter .weekbar:nth-child(6) i{animation-delay:150ms}.enter .weekbar:nth-child(7) i{animation-delay:180ms}
+.weekbar.current .bartrack i{background:var(--accent)}
+.weekbar small{font-size:.74rem;padding-bottom:8px}.weekbar.current small{color:var(--ink);font-weight:650}
+.weekscale{margin-top:8px;font-size:.74rem}
+.measurement{min-height:62px;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 14px;column-gap:12px;border-bottom:1px solid var(--line-soft);padding:8px 0}
+.measurement:last-child{border-bottom:0}
+.measurement .mi{display:none}
+.measurement>span:nth-child(2){font-weight:500;font-size:.96rem}
+.measurement span small{display:block;color:var(--muted);font-size:.77rem;font-weight:400;margin-top:1px}
+.measurement strong{font-family:var(--serif);font-size:1.45rem;font-weight:500}
+.measurement i{color:#596070;display:grid}
+@media(hover:hover){.measurement:hover{background:#ffffff05}}
+.tint-Sleep,.tint-Activity,.tint-Workouts,.tint-Recovery{color:var(--ink)}
+
+/* goals */
+.goal{height:4px;width:100%;display:block;border:0;border-radius:2px;overflow:hidden;appearance:none;-webkit-appearance:none;background:#222733;accent-color:var(--sage)}
+progress::-webkit-progress-bar{background:#222733}progress::-webkit-progress-value{background:var(--sage);border-radius:2px}
+.section .row{border-bottom:0;min-height:44px;padding:4px 0}
+
+/* sleep timeline + charts */
+.sleep-timeline{margin:18px 0 4px}
+.stage-labels,.stage-time-axis{font-size:.76rem;color:var(--dim)}
+.stage-time-axis{margin-top:6px}.stage-plot:focus-within{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.stage-readout{margin:12px 0;color:var(--dim)}
+.sleep-reading{max-width:880px;padding:6px 0}
+.chart{width:100%;height:170px;display:block;touch-action:pan-y}
+.plotbox{position:relative;margin-top:12px}.yl{position:absolute;left:0;transform:translateY(-105%);font-size:.7rem;color:var(--muted);pointer-events:none;line-height:1;text-shadow:0 0 4px var(--bg),0 0 4px var(--bg)}
+.chartwrap{position:relative}
+.chartcaption{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}
+.inspect{font-size:.82rem;min-height:26px;color:var(--dim);margin-top:4px}
+.legend{display:flex;align-items:center;gap:8px}.legend:before{content:"";width:14px;height:2px;border-radius:2px;background:var(--accent)}
+.detailchart{padding:14px 0}.detailchart h3{margin-bottom:2px}
+.stage-detail{margin-top:18px}
+.large{font-family:var(--serif);font-size:clamp(3rem,12vw,4.2rem);font-weight:400;letter-spacing:-.03em;line-height:1.05}
+.panel .large{margin:8px 0 4px}.panel .eyebrow{font-size:.85rem;color:var(--dim);margin:0}
+
+/* measure grid (activity / recovery / history): ruled columns */
+.measuregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.measuregrid a{display:grid;gap:3px;border-bottom:1px solid var(--line-soft);padding:16px 14px 16px 0}
+.measuregrid a:nth-child(even){border-left:1px solid var(--line-soft);padding-left:16px}
+.measuregrid a:nth-last-child(-n+2){border-bottom:0}
+.measuregrid .meta{font-size:.8rem}
+.measuregrid strong{display:block;font-family:var(--serif);font-size:1.9rem;font-weight:400;line-height:1.2}
+.measuregrid small{display:block;line-height:1.4}
+@media(hover:hover){.measuregrid a:hover{background:#ffffff05}}
+
+/* history calendar */
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.heat button{min-height:46px;border:0;background:transparent;border-radius:var(--r-sm);font-size:.92rem;padding:4px;font-weight:560}
+.heat .has{box-shadow:inset 0 -2px 0 var(--sage)}
+.heat .sel{background:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:none}
+.heat small{text-align:center;align-self:center}
+.heat button.few{background:#14262b}.heat button.some{background:#1a3a40}.heat button.many{background:#225058}
+.heat button.sel{background:var(--accent)}
+
+/* workouts */
+.workoutrow strong{margin-left:auto;margin-right:6px;font-family:var(--serif);font-size:1.1rem;font-weight:500}.workoutrow{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line-soft);border-radius:0;min-height:62px}
+
+/* connect (first run) */
+.connect-sheet{max-width:540px;margin:48px 0 0;padding:0;text-align:left}
+.connect-mark{width:auto;height:auto;margin:0 0 18px;border-radius:0;display:block;color:var(--accent);background:none}
+.connect-mark svg{width:40px;height:40px}
+.connect-sheet h2{font-size:2rem;letter-spacing:-.02em;line-height:1.15}
+.connect-sheet p{margin:12px 0 24px;max-width:40ch;font-size:1rem}
+.connect-sheet details{text-align:left;margin-top:22px}
+
+/* status + notices */
+.statusline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line-soft);margin:40px 0 0;padding-top:10px}
+#notice:not(:empty){position:fixed;bottom:calc(var(--tabs) + 28px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:#0b0d12;border-radius:10px;padding:12px 18px;max-width:min(92vw,460px);z-index:40;font-size:.9rem;font-weight:520;box-shadow:0 10px 30px -8px #000c;animation:toast 240ms var(--ease) both}
+#formError:not(:empty){color:var(--rose)}
+.stagerange{width:100%;accent-color:var(--accent);min-height:44px}
+.stagekey{display:flex;flex-wrap:wrap;gap:12px;font-size:.75rem;color:var(--dim)}
+.inlinecheck{display:inline-flex;align-items:center;gap:12px;min-height:46px;font-size:.95rem}
+.inlinecheck input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* app update */
+.upd{display:inline-flex;align-items:center;gap:8px;height:44px;min-height:44px;padding:0 16px 0 13px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:var(--accent);font-size:.86rem;font-weight:620}
+@media(hover:hover){.upd:hover:not(:disabled){background:var(--glass-strong)}}
+.upd>*{position:relative}
+.upd:disabled{opacity:1;cursor:default}
+.upd.ok{color:var(--sage)}
+.upd.err{color:var(--rose)}
+.upd.ready{background-color:var(--accent);background-image:none;color:var(--accent-ink);font-weight:680;box-shadow:0 8px 22px -10px rgba(138,180,255,.9)}
+.upd.ready::after{display:none}
+.upd.dl::before{content:"";position:absolute;inset:0;width:var(--p,0%);border-radius:inherit;background:rgba(138,180,255,.26);transition:width .3s linear}
+.upd.busy .i{animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.update-card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:28px;padding:22px 20px}
+.update-card h3{font-size:1.2rem;font-weight:650;letter-spacing:-.015em}
+.update-card .ver{display:inline-block;margin-left:10px;font-family:system-ui,sans-serif;font-size:.78rem;font-weight:600;color:var(--accent);border:1px solid var(--glass-line);border-radius:999px;padding:1px 10px;vertical-align:middle}
+.update-steps{margin:14px 0 16px;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.update-steps li{counter-increment:s;display:flex;gap:14px;align-items:baseline;color:var(--dim);font-size:.92rem}
+.update-steps li:before{content:counter(s) ".";flex:none;width:1.1em;color:var(--accent);font-weight:650}
+.update-status{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;padding:12px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);font-size:.9rem;color:var(--ink)}
+.update-status svg{color:var(--accent);margin-top:2px}
+
+/* dialogs + sheets */
+dialog{background:#141720;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:26px;max-width:min(480px,94vw);width:100%}
+dialog::backdrop{background:#04050acc;animation:fade 200ms ease-out both}
+dialog h2{padding-right:44px;margin-bottom:12px;font-size:1.4rem}
+dialog p,dialog .field{margin:12px 0}
+dialog .close{position:absolute;right:10px;top:10px;width:44px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:50%}
+dialog.sheet{margin:auto 0 0;max-width:none;width:100%;border-radius:32px 32px 0 0;border-bottom:0;background:rgba(22,25,34,.62);-webkit-backdrop-filter:blur(30px) saturate(1.9);backdrop-filter:blur(30px) saturate(1.9);box-shadow:var(--glass-hi);padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));animation:sheet 280ms var(--ease-drawer) both}
+dialog.sheet:before{content:"";display:block;width:38px;height:4px;border-radius:3px;background:#454c5e;margin:4px auto 6px}
+dialog.sheet .close{display:none}
+.sheetlist:focus{outline:none}
+.sheetlist{display:grid;gap:0}
+.sheetlist a,.sheetlist button{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 14px;border-radius:0;border:0;border-bottom:1px solid var(--line-soft);background:transparent;width:100%;text-align:left;font-size:1rem;color:var(--ink)}
+.sheetlist a[aria-current]{color:var(--accent)}
+.sheetlist svg{color:var(--muted)}
+.sheetlist a[aria-current] svg{color:var(--accent)}
+.sheetlist .sep{height:0;margin:0}
+.sheetlist small{margin-left:auto}
+
+@keyframes grow{from{transform:scaleY(.05);opacity:.4}}
+@keyframes fill{from{transform:scaleX(.02);opacity:.5}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+#screen.enter{animation:fade 120ms ease-out both}
+
+@media(max-width:1000px) and (min-width:761px){
+  #rail{width:190px}main{margin-left:190px;padding:0 28px 56px}
+  .overview-layout{grid-template-columns:minmax(0,1.2fr) minmax(220px,1fr);column-gap:32px}
+}
+/* phone */
+@media(max-width:760px){
+  #rail{display:none}
+  main{margin:0;padding:0 24px calc(var(--tabs) + 56px + env(safe-area-inset-bottom,0px));max-width:none}
+  .appbar{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:5;min-height:56px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px 24px;background:rgba(11,12,16,.55);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid var(--line-soft)}
+  .appbar .wordmark{font-size:1.15rem;gap:9px}.appbar .brandmark{width:15px;height:19px}
+  .appbar .actions{display:flex;align-items:center;gap:2px}
+  .titlebar{padding:24px 0 14px;align-items:flex-start;flex-direction:column;gap:12px}
+  .titlebar h1{font-size:2.2rem}
+  .navdate{width:100%;justify-content:space-between}.navdate input{flex:1;width:auto}
+  #tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;height:var(--tabs);padding:6px;border-radius:36px;background:rgba(28,32,44,.46);border:1px solid var(--glass-line);box-shadow:var(--glass-hi),0 14px 34px -10px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(28px) saturate(1.9);backdrop-filter:blur(28px) saturate(1.9)}
+  #tabs a,#tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;border:0;background:transparent;border-radius:30px;min-height:0;height:100%;padding:4px 0 2px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:.68rem;font-weight:560;color:var(--muted);letter-spacing:.01em}
+  #tabs [aria-current]{color:var(--ink)}
+  #tabs [aria-current]{background:var(--glass-strong);box-shadow:var(--glass-hi)}
+  #tabs [aria-current] .pill{color:var(--accent)}
+  #tabs .pill{display:grid;place-items:center;width:40px;height:28px}
+  .overview-layout{grid-template-columns:1fr;grid-template-areas:"night" "week" "daily" "side";gap:14px}
+  .night-sheet,.week-sheet{padding:20px 18px 20px}
+  .toolbar .field{flex:1 1 130px}
+  .statusline{margin-top:30px}
+  .stage-labels,.stage-time-axis{font-size:.72rem}
+  .formrow{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:350px){main{padding-left:14px;padding-right:14px}.titlebar h1{font-size:1.8rem}}
+@media(min-width:761px){.measuregrid{grid-template-columns:repeat(3,minmax(0,1fr))}.measuregrid a:nth-child(even){border-left:0;padding-left:0}.measuregrid a:not(:first-child){border-left:1px solid var(--line-soft);padding-left:16px}.measuregrid a:nth-child(3n+1){border-left:0;padding-left:0}}
+@media(prefers-reduced-motion:reduce){.upd.busy .i{animation:none}*,*::before,*::after{transition-duration:.01ms!important;animation-delay:0s!important}@keyframes grow{from{opacity:.4}}@keyframes fill{from{opacity:.4}}@keyframes toast{from{opacity:0}}@keyframes sheet{from{opacity:0}}@keyframes rise{from{opacity:0}}button:active,a:active{transform:none!important}#notice:not(:empty){transform:translateX(-50%)}}
+
+/* One UI layer: pastel-gradient page, frosted 28px cards, pill tracks, coloured status words (dark version) */
+:root{--serif:"Samsung Sans",Roboto,system-ui,sans-serif;--card:rgba(255,255,255,.075);--card-line:rgba(255,255,255,.07);--up:#6fd3c6;--down:#ffb454;--today:#ff7a6b}
+html{background:#07080c}
+body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--glow,#2a3f9a) 60%,transparent) 0,transparent 380px),radial-gradient(80% 26% at 20% 100%,rgba(106,42,110,.4) 0,transparent 70%),#07080c}
+body[data-page=overview]{--glow:#2a3f9a}body[data-page=sleep]{--glow:#3a2fa0}body[data-page=activity]{--glow:#14706a}body[data-page=workouts]{--glow:#8a4a14}body[data-page=recovery]{--glow:#7a2a7a}body[data-page=analytics]{--glow:#2a4f8a}body[data-page=health-history]{--glow:#1a7050}body[data-page=insights]{--glow:#7a6a20}body[data-page=settings]{--glow:#343f6a}
+.titlebar h1{font-size:1.5rem;font-weight:560;letter-spacing:-.02em;color:var(--dim)}
+.titlebar{padding-top:18px}
+.night-sheet,.week-sheet,.sidesheet>section,.panel,.connect-sheet{background:var(--card);border:1px solid var(--card-line);border-radius:28px;padding:20px 22px;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+.sidesheet>section{padding:14px 22px 18px}
+.daysheet{background:none;border:0;padding:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.daysheet .linehead{padding:0 4px}
+.measurement,.measurement:last-child{grid-template-columns:44px minmax(0,1fr) auto 14px;column-gap:12px;background:var(--card);border:1px solid var(--card-line);border-radius:24px;padding:14px 18px 14px 14px;margin-bottom:10px;min-height:76px;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+.measurement .mi{display:grid;width:44px;height:44px;border-radius:50%;place-items:center;background:rgba(255,255,255,.08)}
+.mi.t-Sleep{color:#b9a8ff;background:rgba(140,125,255,.2)}.mi.t-Activity{color:#8be07a;background:rgba(111,211,100,.18)}.mi.t-Workouts{color:#6cc7ff;background:rgba(60,170,240,.2)}.mi.t-Recovery{color:#ff8fa0;background:rgba(255,100,130,.2)}
+.measurement strong{font-size:1.5rem;font-weight:500}
+.measuregrid{border:0;gap:10px}
+.measuregrid a,.measuregrid a:nth-child(n){background:var(--card);border:1px solid var(--card-line);border-radius:24px;padding:16px 18px}
+.weekbars{border-bottom:0;gap:0;margin-top:16px}
+.bartrack{width:16px;margin:0 auto;height:96px;border-radius:999px;background:rgba(255,255,255,.09);align-items:flex-end}
+.bartrack i{width:100%;max-width:none;min-height:16px;border-radius:999px;background:rgba(138,180,255,.6)}
+.weekbar.current .bartrack i{background:var(--accent)}
+.weekbar small{font-size:.8rem;padding-bottom:0;color:var(--muted);margin-top:2px}
+.weekbar.current small{color:var(--today);font-weight:700}
+.weekscale{display:none}
+.verdict .hl.d-up{color:var(--up)}.verdict .hl.d-down{color:var(--down)}.verdict .hl.d-same{color:var(--accent)}
+.primary,.buttons button:not(.plain),.seg button{border-radius:999px}
+.goal{height:10px;border-radius:999px}progress::-webkit-progress-value{border-radius:999px}
+.sectionhead{border-top:0;padding-top:0;margin:28px 4px 8px}
+.sectionhead h2{font-size:1.1rem;color:var(--dim);font-weight:600}
+.update-card{background:linear-gradient(160deg,#283170,#161a3d 72%);border-color:#35408a;box-shadow:0 14px 30px -18px rgba(20,28,90,.9)}
+.appbar{background:rgba(13,17,26,.4)}
+.toolbar .seg-wrap{flex:1 1 100%}
+.sleep-reading,.detailchart,dl.metrics,.empty{background:var(--card);border:1px solid var(--card-line);border-radius:28px;padding:20px 22px;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+dl.metrics{border-radius:24px;padding:4px 20px;margin-top:8px}
+.detailchart{margin:12px 0}
+@media(max-width:760px){main{padding-left:16px;padding-right:16px}.appbar{padding-left:20px}.night-sheet,.week-sheet{padding:18px 18px 20px}}
+
+/* sleep ribbon axis (Samsung-style) */
+.sleep-timeline{display:block;margin:16px 0 4px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+.stage-axis{display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid rgba(255,255,255,.14);font-size:.76rem;color:var(--muted)}
+.stage-axis span{position:relative;padding-top:6px}
+.stage-axis span::before{content:"";position:absolute;top:-1px;left:50%;height:5px;border-left:1px solid rgba(255,255,255,.28)}
+.stage-axis span:first-child::before{left:0}.stage-axis span:last-child::before{left:auto;right:0}
+.stage-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.78rem;color:var(--dim)}
+.stage-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+
+/* liquid glass v3: dark tinted base, cool specular top-left, faint warm bounce bottom-right, soft rim, accent on selected */
+:root{--lg-spec:radial-gradient(130% 150% at 14% -10%,rgba(200,210,255,.26),transparent 58%),radial-gradient(90% 120% at 100% 115%,rgba(255,170,235,.14),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 50%,rgba(255,255,255,.04));
+ --lg-base:rgba(16,20,44,.30);
+ --lg-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 14px rgba(190,200,255,.07),inset 0 -12px 16px -10px rgba(4,6,30,.55),0 10px 24px -10px rgba(0,0,0,.65);
+ --lg-blur:blur(14px) saturate(1.5) brightness(1.04)}
+.upd,.navdate,.seg,.buttons button:not(.primary):not(.plain){position:relative}
+.upd,.navdate,.seg,#tabs,dialog.sheet,.buttons button:not(.primary):not(.plain){background-color:var(--lg-base);background-image:var(--lg-spec);box-shadow:var(--lg-shadow);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-color:transparent}
+.upd::after,.navdate::after,.seg::after,#tabs::after,dialog.sheet::after,.buttons button:not(.primary):not(.plain)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.10) 30%,rgba(255,255,255,.04) 55%,rgba(255,255,255,.18) 82%,rgba(255,255,255,.38));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#tabs [aria-current],.seg button[aria-pressed=true]{background-color:rgba(255,255,255,.07);background-image:var(--lg-spec);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 12px -8px rgba(4,6,30,.5),0 4px 12px -6px rgba(0,0,0,.5);color:var(--accent)}
+#tabs [aria-current]::after,.seg button[aria-pressed=true]::after{content:none}
+#tabs [aria-current] .pill{color:var(--accent)}
+#tabs a,#tabs button{color:rgba(238,241,250,.88);text-shadow:none}
+#tabs [aria-current]{color:var(--accent)}
+.upd,.seg button,.buttons button:not(.primary):not(.plain){text-shadow:none}
+#tabs [data-action=more] svg{stroke-width:2.2}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.upd,.navdate,.seg,#tabs,dialog.sheet{background-color:rgba(28,32,52,.92)}}
+.stage-strip .stage-legend{font-size:.7rem;margin-top:8px;gap:4px 12px}
+
+/* Samsung Health sleep page (dark): score header, outlined factor tiles, stage bars, stacked metric sections */
+:root{--s-card:#1c1c21}
+.sleep-head{position:relative;padding:4px 4px 8px}
+.sleep-head::before{content:"";position:absolute;left:-16px;right:-16px;top:-120px;height:320px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(96,64,232,.5),rgba(96,64,232,.16) 55%,transparent)}
+.sh-score{display:flex;align-items:baseline;gap:12px;margin:6px 0 10px}
+.sh-score b{font-size:3.6rem;font-weight:500;letter-spacing:-.045em;line-height:1}
+.sh-score b small{font-size:.38em;color:var(--muted);font-weight:500;margin:0 .35em 0 .06em}
+.sh-score span{font-size:.9rem;color:var(--dim)}
+.sleep-head p{font-size:.98rem;color:var(--dim);margin:2px 0}
+.sleep-head p strong{color:var(--ink);font-weight:500}.sleep-head p i{font-style:normal;color:var(--muted);margin:0 .6em}
+.sleep-head p.meta{margin-top:6px}
+.s-card{background:var(--s-card);border:0;border-radius:28px;padding:18px 18px 20px;margin:14px 0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.s-card>h2{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+details.s-card{padding:4px 18px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:14px 14px 12px;display:grid;gap:6px;align-content:start}
+.tile>span:first-child{font-size:.9rem;color:var(--dim)}
+.tile b{font-size:1.55rem;font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.tile b small{font-size:.5em;color:var(--muted);font-weight:500;margin:0 .3em 0 .1em}
+.chip{display:inline-block;width:max-content;border-radius:8px;padding:2px 9px;font-size:.78rem;font-weight:600}
+.chip.good{background:#12351f;color:#5ad66f}.chip.warn{background:#3b2f0d;color:#e6b84a}.chip.same{background:#1a2a48;color:#8ab4ff}.chip.none{background:#2a2a30;color:var(--muted)}
+.tilenote{margin-top:12px}
+.stagebar{margin-top:16px}
+.sb-head{display:flex;justify-content:space-between;font-size:.98rem;color:var(--dim)}
+.sb-head b{font-weight:600}
+.sb-track{height:22px;border-radius:999px;background:#3a3a40;overflow:hidden;margin-top:7px}
+.sb-track i{display:block;height:100%;border-radius:999px}
+.enter .sb-track i{transform-origin:left center;animation:fill 420ms var(--ease) both}
+.patterns{display:grid;gap:10px;margin-top:8px}
+.pattern{display:grid;gap:8px;background:var(--card);border:1px solid var(--card-line);border-radius:20px;padding:14px 16px}
+.pattern .ptitle{color:var(--dim);font-size:.93rem}
+.pvals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcell{display:grid;gap:2px}.pcell b{font-size:1.25rem;font-weight:520;letter-spacing:-.02em}
+.s-card .sleep-timeline{margin-top:6px;border-top:0;padding-top:0}
+.s-card.stack{padding:6px 18px}
+.s-card.stack .detailchart{background:none;border:0;border-radius:0;padding:16px 0;margin:0;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid rgba(255,255,255,.08)}
+.s-card.stack .detailchart:last-child{border-bottom:0}
+.s-card.stack .detailchart h3{font-size:1.1rem;font-weight:600}
+.s-card.stack .legend{display:none}
+.s-card dl.metrics{background:none;border:0;padding:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.s-card .empty{background:none;border:0;padding:0;margin:4px 0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* v12: one card language (solid, Samsung-like), flat controls, glass only on floating bar / Update / sheet, one 16px edge */
+html{background:#07080c}
+body{min-height:100vh;min-height:100dvh}
+body::before{background:#07080c}
+:root{--card:#1c1c21;--card-line:transparent}
+.night-sheet,.week-sheet,.sidesheet>section,.panel,.connect-sheet,.measurement,.measurement:last-child,.measuregrid a,.measuregrid a:nth-child(n),.sleep-reading,.detailchart,dl.metrics,.heat{background:#1c1c21;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.night-sheet,.week-sheet,.sidesheet>section,.panel,.connect-sheet,.heat{padding:18px 16px;border-radius:28px}
+.measurement,.measurement:last-child,.measuregrid a,.measuregrid a:nth-child(n){border-radius:20px}
+.measurement,.measurement:last-child{grid-template-columns:32px minmax(0,1fr) auto 14px;padding:14px 16px 14px 14px;margin-bottom:8px}
+.measurement .mi{width:32px;height:32px;background:none}
+.measurement i{color:#8a93a6}
+.measurement span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.measuregrid a,.measuregrid a:nth-child(n){min-height:104px;align-content:space-between}
+.workoutrow{background:#1c1c21;border:0;border-radius:20px;margin-bottom:8px;padding:0 16px;min-height:64px}
+.sidesheet .workoutrow{background:none;border-radius:0;margin:0;padding:0;border-bottom:1px solid rgba(255,255,255,.08)}
+.navdate,.seg,.buttons button:not(.primary):not(.plain){background:#2a2b31;background-image:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.navdate::after,.seg::after,.buttons button:not(.primary):not(.plain)::after{content:none}
+.seg button[aria-pressed=true]{background:#3c3d46;background-image:none;box-shadow:none;color:var(--accent)}
+.heat button.few{background:#1f3a44}.heat button.some{background:#2b5866}.heat button.many{background:#39808c}
+.heat button{color:var(--ink)}
+.sectionhead{margin:28px 0 8px}.sectionhead h2,.daysheet .linehead h2{color:var(--ink)}
+.daysheet .linehead{padding:0}
+.titlebar h1{font-size:1.75rem;font-weight:700;color:var(--ink)}
+#fixture:not(:empty){margin:2px 0 0}.flag{font-size:.7rem;color:var(--muted)}
+.measurement strong small,.weekly-summary strong small,.measuregrid strong small{font-size:.5em;margin-left:.2em;letter-spacing:0}
+.verdict{max-width:none;font-size:1.15rem;text-wrap:balance}.reading-note{text-wrap:pretty}
+.bartrack{width:10px;border-radius:5px}.bartrack i{border-radius:5px;min-height:10px}
+@media(max-width:760px){.appbar{padding-left:16px}#tabs{left:16px;right:16px}#tabs a,#tabs button{font-size:.75rem}}
+.heat button.sel,.heat button.sel.many,.heat button.sel.some,.heat button.sel.few{background:var(--accent);color:var(--accent-ink);font-weight:700}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="appbar"><a href="#overview" class="wordmark"><span class="brandmark" aria-hidden="true"></span>Nightfolio</a><div class="actions" id="barActions"></div></header>
+<aside id="rail"><a href="#overview" class="wordmark"><span class="brandmark" aria-hidden="true"></span>Nightfolio</a><nav aria-label="Journal sections" id="nav"></nav><div class="railfoot" id="railfoot"></div></aside>
+<main id="main" tabindex="-1"><span id="location" hidden>Overview</span><span id="device" hidden></span><div id="fixture"></div><div id="screen"></div><footer id="foot"></footer></main>
+<nav id="tabs" aria-label="Main sections"></nav>
+<dialog id="modal"><form method="dialog"><button class="close" aria-label="Close dialog"><svg class="i" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form><div id="dialogBody"></div></dialog>
+<input type="file" accept=".nightfolio,.json,application/json" id="openFile" hidden><div id="notice" role="status" aria-live="polite"></div>
+<script>'use strict';
+const Health = (() => {
+  const DAY = 86400000, MIN = 60000;
+  const info = {
+    sdkSteps:['Samsung daily steps','steps','Activity'],sleep:['Time asleep','min','Sleep'], steps:['Steps','steps','Activity'], distance:['Distance','m','Activity'],
+    active:['Active time','min','Activity'], floors:['Floors climbed','floors','Activity'], workout:['Workouts','sessions','Workouts'],
+    energy:['Energy Score','/100','Recovery'], sleepScore:['Sleep Score','/100','Sleep'], rhr:['Resting heart rate','bpm','Recovery'],
+    hrv:['HRV · RMSSD','ms','Recovery'], hr:['Heart rate','bpm','Sleep'], spo2:['Blood oxygen','%','Sleep'],
+    breath:['Breathing rate','/min','Sleep'], nightOxygen:['Samsung blood oxygen','%','Sleep'],skinAbs:['Skin temperature','°C','Sleep'],skin:['Skin temperature change','°C','Sleep'], speed:['Speed','m/s','Workouts'],
+    cadence:['Step cadence','steps/min','Workouts'], cycleCadence:['Pedaling cadence','rpm','Workouts'],
+    elevation:['Elevation gain','m','Workouts'], vo2:['VO₂ max','mL/kg/min','Workouts']
+  };
+  function rangeOf(numbers){
+    let min=Infinity,max=-Infinity;
+    for(const n of numbers){if(n<min)min=n;if(n>max)max=n;}
+    return numbers.length?[min,max]:[null,null];
+  }
+  const number = x => typeof x === 'number' && Number.isFinite(x);
+  const avg = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
+  const dateKey = (ms, offset) => {
+    const d=new Date(ms);
+    if(number(offset)) return new Date(ms+offset*60000).toISOString().slice(0,10);
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  };
+  const plus = (date,delta) => new Date(Date.parse(date+'T12:00:00Z')+delta*DAY).toISOString().slice(0,10);
+  function fmtTime(t,offset){
+    if(!number(t)) return '—';
+    const d=new Date(number(offset)?t+offset*MIN:t);
+    return new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',...(number(offset)?{timeZone:'UTC'}:{})}).format(d);
+  }
+  function fmt(k,v) {
+    if(!number(v))return '—';
+    if(k==='sleep'||k==='active'){const m=Math.round(v);return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';}
+    if(k==='distance')return (v/1000).toLocaleString(undefined,{maximumFractionDigits:2})+' km';
+    return v.toLocaleString(undefined,{maximumFractionDigits:['skinAbs','nightOxygen','skin','vo2','speed','breath','hrv','spo2','floors'].includes(k)?1:0})+(k==='steps'||k==='workout'?'':' '+info[k][1]);
+  }
+  const asleep=new Set(['light','deep','rem','sleeping']);
+  function night(r){
+    const source=(r.stages||[]).filter(a=>a.s<r.e&&a.e>r.s&&a.e>a.s);
+    const edges=[...new Set([r.s,r.e,...source.flatMap(a=>[Math.max(r.s,a.s),Math.min(r.e,a.e)])])].sort((a,b)=>a-b);
+    const blocks=[],parts={}; let slept=0,first=null,arousals=0,hadSleep=false;
+    for(let i=1;i<edges.length;i++){
+      const s=edges[i-1],e=edges[i],cover=new Set(source.filter(a=>a.s<=s&&a.e>=e).map(a=>a.stage));
+      const stage=cover.size===1?[...cover][0]:'unknown',m=(e-s)/MIN;
+      if(blocks.at(-1)?.stage===stage)blocks.at(-1).e=e;
+      else {if(hadSleep&&['awake','out of bed'].includes(stage)&&asleep.has(blocks.at(-1)?.stage))arousals++;blocks.push({s,e,stage});}
+      parts[stage]=(parts[stage]||0)+m;
+      if(asleep.has(stage)){slept+=m;hadSleep=true;first??=s;}
+    }
+    const span=(r.e-r.s)/MIN,complete=!(parts.unknown>0);
+    const duration=number(r.actualMinutes)?r.actualMinutes:complete?slept:null;
+    return {blocks,parts,span,duration,arousals:complete?arousals:null,latency:first!==null&&!blocks.some(b=>b.s<first&&b.stage==='unknown')?(first-r.s)/MIN:null,
+      efficiency:duration!==null&&span>0?duration/span*100:null};
+  }
+  function union(records){
+    if(!records.length)return null;
+    let end=-Infinity,total=0;
+    for(const r of [...records].sort((a,b)=>a.s-b.s)){total+=Math.max(0,r.e-Math.max(end,r.s));end=Math.max(end,r.e);}
+    return total/MIN;
+  }
+  function total(records,day){
+    if(!records.length)return null;
+    let end=-Infinity,sum=0;
+    for(const r of [...records].sort((a,b)=>a.s-b.s)){
+      if(r.s<end||!number(r.value)||(r.day?r.day!==day:(dateKey(r.s,r.so)!==day||dateKey(Math.max(r.s,r.e-1),r.eo)!==day)))return null;
+      end=r.e; sum+=r.value;
+    }return sum;
+  }
+  function samples(records,kind,s,e){
+    const values=new Map();
+    for(const r of records){if(r.kind!==kind||r.e<s||r.s>=e)continue;
+      const points=r.samples||(number(r.value)?[{t:r.s,v:r.value}]:[]);
+      for(const p of points)if(number(p.v)&&p.t>=s&&p.t<e){
+        const current=values.get(p.t);values.set(p.t,current===undefined||current===p.v?p.v:null);
+      }
+    }return Array.from(values,([t,v])=>({t,v})).filter(p=>number(p.v)).sort((a,b)=>a.t-b.t);
+  }
+  function validate(bundle){
+    if(bundle?.schema!==1||!Array.isArray(bundle.records)||bundle.records.length>200000)throw Error('Unsupported record file.');
+    const keys=new Set();
+    for(const r of bundle.records){
+      if(!r||!Object.hasOwn(info,r.kind)||typeof r.id!=='string'||!['Health Connect · Samsung Health','Samsung Health Data SDK','Synthetic fixture'].includes(r.source)
+        ||!number(r.s)||!number(r.e)||r.s<Date.UTC(1900,0,1)||r.e>=Date.UTC(2101,0,1)||r.e<r.s||(['sleep','workout'].includes(r.kind)&&r.e===r.s)||Math.abs(r.s)>8e15||Math.abs(r.e)>8e15
+        ||(r.e-r.s>366*DAY)||(r.day!=null&&(!/^\d{4}-\d{2}-\d{2}$/.test(r.day)||!Number.isFinite(Date.parse(r.day))))
+        ||[r.so,r.eo].some(o=>o!=null&&(!number(o)||Math.abs(o)>1080))
+        ||(r.value!=null&&!number(r.value))||r.source==='Synthetic fixture'&&!bundle.fixture
+        ||(r.actualMinutes!=null&&(!number(r.actualMinutes)||r.actualMinutes<0||r.actualMinutes>(r.e-r.s)/MIN))
+        ||(r.samples!=null&&(!Array.isArray(r.samples)||r.samples.some(p=>!p||!number(p.t)||!number(p.v))))
+        ||(r.stages!=null&&(!Array.isArray(r.stages)||r.stages.some(p=>!p||!number(p.s)||!number(p.e)||!['light','deep','rem','sleeping','awake','out of bed','unknown'].includes(p.stage))))
+        ||(r.laps!=null&&(!Array.isArray(r.laps)||r.laps.some(p=>!p||!number(p.s)||!number(p.e)||(p.m!=null&&!number(p.m))))))
+        throw Error('Invalid health record.');
+      const key=JSON.stringify([r.source,r.kind,r.id]);if(keys.has(key))throw Error('Duplicate record identifier.');keys.add(key);
+    }return bundle;
+  }
+  function index(records){
+    const days=new Map();
+    for(const r of records){
+      const endDay=dateKey(r.kind==='sleep'?r.e:Math.max(r.s,r.e-1),r.eo??r.so);
+      let key=r.kind==='sleep'?endDay:(r.day||dateKey(r.s,r.so));
+      const last=r.day||endDay;
+      do {if(!days.has(key))days.set(key,[]);days.get(key).push(r);key=plus(key,1);}while(key<=last);
+    }
+    return days;
+  }
+  function daily(rows,day){
+    const all=rows.get(day)||[],by=k=>all.filter(r=>r.kind===k);
+    const imported=by('sleep'),direct=imported.filter(r=>r.source==='Samsung Health Data SDK');
+    const sessions=imported.filter(r=>direct.includes(r)||!direct.some(a=>a.s<r.e&&a.e>r.s)).sort((a,b)=>(b.e-b.s)-(a.e-a.s)),main=sessions[0];
+    const chronological=[...sessions].sort((a,b)=>a.s-b.s);
+    const complete=chronological.length>0&&chronological.every((r,i)=>number(night(r).duration)&&(!i||chronological[i-1].e<=r.s));
+    const totalAsleep=complete?chronological.reduce((sum,r)=>sum+night(r).duration,0):null;
+    const result={sleep:totalAsleep,workout:by('workout').length||null};
+    for(const k of ['steps','distance','floors','elevation'])result[k]=total(by(k),day);
+    if(by('sdkSteps').length)result.steps=total(by('sdkSteps'),day);
+    for(const k of ['energy','sleepScore'])result[k]=by(k).sort((a,b)=>b.s-a.s)[0]?.value??null;
+    for(const k of ['rhr','hrv','spo2','breath','vo2'])result[k]=avg(by(k).map(r=>r.value).filter(number));
+    const active=by('active');result.active=active.length?total(active,day):null;
+    return {values:result,main,sessions,records:all};
+  }
+  function corr(pairs){
+    const v=pairs.filter(p=>number(p[0])&&number(p[1])),n=v.length;
+    if(n<10)return {n,r:null};
+    const x=avg(v.map(p=>p[0])),y=avg(v.map(p=>p[1]));let xy=0,xx=0,yy=0;
+    for(const [a,b] of v){xy+=(a-x)*(b-y);xx+=(a-x)**2;yy+=(b-y)**2;}
+    return {n,r:xx&&yy?xy/Math.sqrt(xx*yy):null};
+  }
+  function clockSpread(sessions){
+    if(sessions.length<2)return null;
+    const angles=sessions.map(r=>{const d=new Date(r.s+(number(r.so)?r.so:-new Date(r.s).getTimezoneOffset())*MIN);return (d.getUTCHours()*60+d.getUTCMinutes())*2*Math.PI/1440;});
+    const len=Math.hypot(avg(angles.map(Math.sin)),avg(angles.map(Math.cos)));
+    return len<1e-8?null:Math.sqrt(-2*Math.log(Math.min(1,len)))*1440/(2*Math.PI);
+  }
+  return {info,rangeOf,number,avg,fmt,fmtTime,dateKey,plus,night,total,samples,index,daily,corr,clockSpread,validate,union,MIN,DAY};
+})();
+if(typeof module!=='undefined')module.exports=Health;
+
+'use strict';
+const esc = value => String(value??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const icons = {
+ Overview:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',
+ Sleep:'M20 14a8.7 8.7 0 0 1-10-11A9 9 0 1 0 20 14z',
+ Activity:'M2 13h5l3-8 4 14 3-8 2 2h3',Workouts:'M3 9v6m3-9v12m0-6h12m0-6v12m3-9v6',
+ Recovery:'M3 13h4l2-4 3 8 3-11 2 7h4',Analytics:'M3 3v18h18 M7 16l4-6 4 3 5-8',
+ 'Health history':'M3 6h18v15H3z M7 3v6m10-6v6M3 11h18',
+ Settings:'M3 7h6m5 0h7M3 17h12m5 0h1 M9 4v6m6 4v6',
+ Insights:'M5 17h3l3 4v-4h8V4H5z M8 9h8m-8 4h5',
+ chevL:'M15 6l-6 6 6 6',chevR:'M9 6l6 6-6 6',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',download:'M12 4v11m0 0l-4-4m4 4l4-4M5 20h14',
+ more:'M5 12h.01M12 12h.01M19 12h.01',check:'M5 12.5l4.5 4.5L19 7.5',refresh:'M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4l2-2m0 5v-5h-5',
+ info:'M12 11v5m0-8.5h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'};
+function icon(name,size=19){return '<svg class="i" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>';}
+const palette={awake:'#f2468a','out of bed':'#ff8fb3',rem:'#c5b3ff',light:'#8a56f2',deep:'#5224c8',sleeping:'#a58af7',unknown:'#4a5163'};
+let charts=[];
+function graph(points,unit,title,{color='#8ab4ff',time=false,domain=null}={}){
+  const id=charts.push({points,unit,title,domain})-1;
+  const valid=points.filter(p=>Health.number(p.v));
+  if(!valid.length)return '<div class="empty">No measurements in this period</div>';
+  const ext=Health.rangeOf(valid.map(p=>p.v)),low=Math.min(0,ext[0]),high=Math.max(1,ext[1]);
+  const x0=domain?.[0]??points[0].x,x1=domain?.[1]??points.at(-1).x;
+  const X=p=>8+((p.x-x0)/(x1-x0||1))*584,Y=v=>134-(v-low)/(high-low)*115;
+  let path='',prior=false;
+  for(const p of (time?[]:points)){
+    if(!Health.number(p.v)){prior=false;continue;}
+    path+=(prior?'L':'M')+X(p).toFixed(2)+' '+Y(p.v).toFixed(2)+' ';prior=true;
+  }
+  const fr=[0,.5,1].map(f=>low+(high-low)*f);
+  const lines=fr.map(v=>{const y=Y(v);return '<line x1="0" x2="600" y1="'+y+'" y2="'+y+'" stroke="#2b3250" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"/>';}).join('');
+  const ylabels=fr.map(v=>'<span class="yl" style="top:'+(Y(v)/150*100).toFixed(2)+'%">'+esc(Number(v.toFixed(1)).toLocaleString())+'</span>').join('');
+  const drawn=[];
+  const bucketSize=Math.max(1,Math.ceil(valid.length/400));
+  for(let i=0;i<valid.length;i+=bucketSize){
+    const group=valid.slice(i,i+bucketSize);
+    const min=group.reduce((a,b)=>a.v<=b.v?a:b),max=group.reduce((a,b)=>a.v>=b.v?a:b);
+    drawn.push(min);if(min!==max)drawn.push(max);
+  }
+  const dots=drawn.map(p=>'<circle cx="'+X(p).toFixed(2)+'" cy="'+Y(p.v).toFixed(2)+'" r="'+(valid.length<32?3:1.6)+'" fill="'+color+'"/>').join('');
+  return '<div class="chartwrap"><div class="legend">'+esc(title)+' · '+esc(unit)+'</div><div class="plotbox"><svg class="chart" data-chart="'+id+'" tabindex="0" role="group" aria-label="'+esc(title)+'. Use left and right arrows to inspect." viewBox="0 0 600 150" preserveAspectRatio="none">'+lines+(time?'':'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/>')+dots+'</svg>'+ylabels+'</div><div class="chartcaption"><span>'+esc(domain?Health.fmtTime(domain[0],0)+' UTC':points[0].label)+'</span><span>'+esc(domain?Health.fmtTime(domain[1],0)+' UTC':points.at(-1).label)+'</span></div><div class="inspect" aria-live="polite">Select a point to inspect</div></div>';
+}
+function bindCharts(){
+  for(const el of document.querySelectorAll('[data-chart]')){
+    const {points,unit,domain}=charts[+el.dataset.chart];let at=0;
+    const inspect=i=>{at=Math.max(0,Math.min(points.length-1,i));const p=points[at];el.parentElement.querySelector('.inspect').textContent=p.label+' · '+(Health.number(p.v)?Number(p.v.toFixed(2))+' '+unit:'Not recorded');};
+    el.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();inspect(e.key==='Home'?0:e.key==='End'?points.length-1:at+(e.key==='ArrowRight'?1:-1));}});
+    const ptr=e=>{const b=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,((e.clientX-b.left)/b.width*600-8)/584));
+      const left=domain?.[0]??points[0].x,right=domain?.[1]??points.at(-1).x,x=left+(right-left)*f;
+      inspect(points.reduce((best,p,i)=>Math.abs(p.x-x)<Math.abs(points[best].x-x)?i:best,0));};
+    el.addEventListener('pointerdown',ptr);el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')ptr(e);});
+  }
+}
+const stageNames = {
+  awake:'Awake', 'out of bed':'Out of bed', rem:'REM', light:'Light',
+  sleeping:'Asleep', deep:'Deep', unknown:'Unknown'
+};
+
+function sleepTimeline(r, n, interactive) {
+  const span = r.e - r.s;
+  const blocks = n.blocks;
+  if (span <= 0 || !blocks.some(block => block.stage !== 'unknown')) {
+    return '<p class="empty">No stage intervals recorded for this session.</p>';
+  }
+  const has = s => blocks.some(b => b.stage === s);
+  const rows = ['rem','light','deep'].filter(s => has(s) || (s === 'light' && has('sleeping')));
+  if (!rows.length) rows.push('light');
+  const rowOf = s => s === 'sleeping' ? 'light' : s;
+  const BAR = interactive ? 12 : 7, PITCH = interactive ? 19 : 11, AWK = interactive ? 20 : 12, PAD = interactive ? 5 : 3;
+  const MINW = interactive ? 4 : 3, RX = interactive ? 3.5 : 2.5;
+  const top = PAD + AWK, height = top + rows.length * PITCH + PAD;
+  const W = Math.max(240, Math.min(560, (window.innerWidth || 390) - 76));
+  const f = t => (t - r.s) / span;
+  const pc = v => (v * 100).toFixed(3) + '%';
+  const rowY = row => top + (rows.indexOf(row) + 0.5) * PITCH;
+  const col = s => palette[s] || '#9aa3b8';
+  const isAw = s => s === 'awake' || s === 'out of bed';
+  const format = time => esc(sessionClock(time, r));
+  const LONG = span * 0.012;
+  const box = (s, e, minPx, y, h, fill, extra) => {
+    const w = Math.max(minPx, (f(e) - f(s)) * W), cx = (f(s) + f(e)) / 2 * W;
+    return '<rect x="'+pc((cx - w / 2) / W)+'" y="'+y.toFixed(1)+'" width="'+pc(w / W)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(RX, h / 2, w / 2)+'" fill="'+fill+'"'+(extra || '')+'/>';
+  };
+  const segs = [];
+  blocks.forEach(b => {
+    const last = segs[segs.length - 1];
+    if (b.stage === 'unknown') return;
+    if (isAw(b.stage)) { if (last && last.e === b.s && b.e - b.s < LONG) last.e = b.e; return; }
+    if (last && last.stage === b.stage && last.e === b.s) last.e = b.e;
+    else segs.push({s: b.s, e: b.e, stage: b.stage, row: rowOf(b.stage)});
+  });
+  let links = '', bars = '', ticks = '';
+  segs.forEach((g, i) => {
+    const p = segs[i - 1];
+    if (p && p.e === g.s && p.row !== g.row) {
+      const c = (p.row === 'rem' || g.row === 'rem') ? col('rem') : col('light');
+      links += '<line x1="'+pc(f(g.s))+'" x2="'+pc(f(g.s))+'" y1="'+rowY(p.row).toFixed(1)+'" y2="'+rowY(g.row).toFixed(1)+'" stroke="'+c+'" stroke-width="1.5" stroke-opacity=".9"/>';
+    }
+    bars += box(g.s, g.e, MINW, rowY(g.row) - BAR / 2, BAR, col(g.stage));
+  });
+  blocks.forEach(b => {
+    if (b.stage === 'unknown') { bars += box(b.s, b.e, MINW, rowY(rows[Math.min(1, rows.length - 1)]) - 1, 2, col('unknown'), ' opacity=".7"'); return; }
+    if (!isAw(b.stage)) return;
+    const long = b.e - b.s >= LONG, w = Math.max(1.6, Math.min(long ? 5 : 3, (b.e - b.s) / span * W));
+    let yEnd = PAD + AWK - 3;
+    if (long) {
+      const nb = segs.filter(g => g.e <= b.s).pop() || segs.find(g => g.s >= b.e);
+      if (nb) yEnd = rowY(nb.row);
+    }
+    ticks += box(b.s, b.e, w, PAD + 1, yEnd - PAD - 1, col(b.stage), b.stage === 'out of bed' ? ' opacity=".7"' : '');
+  });
+  const marker = interactive ? '<svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 1000 '+height+'" preserveAspectRatio="none" aria-hidden="true"><line data-stage-marker x1="0" x2="0" y1="0" y2="'+height+'" stroke="#f3f5f9" stroke-opacity=".9" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>' : '';
+  const control = interactive ? '<input id="stageAt" class="stage-control" aria-label="Inspect sleep stage" aria-describedby="stageRead" type="range" min="0" max="'+(blocks.length-1)+'" step="1" value="0" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;cursor:crosshair;touch-action:pan-y">' : '';
+  const levels = ['awake','rem','light','deep'].filter(s => s === 'awake' ? blocks.some(b => isAw(b.stage)) : s === 'light' ? (has('light') || has('sleeping')) : has(s));
+  const axisT = [0, 1/3, 2/3, 1].map(q => r.s + span * q);
+  const axis = '<div class="stage-axis">'+axisT.map(tm => '<span>'+format(tm)+'</span>').join('')+'</div>';
+  const legend = '<div class="stage-legend">'+levels.map(s => '<span><i style="background:'+col(s)+'"></i>'+stageNames[s]+'</span>').join('')+'</div>';
+  return '<div class="sleep-timeline '+(interactive?'stage-detail':'stage-strip')+'">'+
+    '<div class="stage-plot" style="position:relative;height:'+height+'px;min-height:'+(interactive?44:0)+'px">'+
+    '<svg width="100%" height="'+height+'" style="display:block;overflow:hidden" role="img" aria-label="Sleep stages from '+format(r.s)+' to '+format(r.e)+': '+levels.map(s => stageNames[s]).join(', ')+'">'+
+    links+bars+ticks+'</svg>'+marker+control+'</div>'+axis+legend+'</div>'+
+    (interactive?'<div id="stageRead" class="inspect stage-readout" aria-live="polite" aria-atomic="true"></div>':'');
+}
+
+function stagesChart(r,n) { return sleepTimeline(r,n,true); }
+function stageStrip(r,n) { return sleepTimeline(r,n,false); }
+
+function bindStageChart() {
+  for (const control of document.querySelectorAll('#stageAt')) {
+    if (!activeNight) continue;
+    const {r,n} = activeNight;
+    const marker = control.parentElement.querySelector('[data-stage-marker]');
+    const highlight = () => {
+      const block = n.blocks[Number(control.value)];
+      if (!block) return;
+      const x = ((block.s+block.e)/2-r.s)/(r.e-r.s)*1000;
+      marker.setAttribute('x1',x);
+      marker.setAttribute('x2',x);
+      control.setAttribute('aria-valuetext',stageNames[block.stage]+', '+sessionClock(block.s,r)+' to '+sessionClock(block.e,r));
+    };
+    const scrub = event => {
+      const rect = control.getBoundingClientRect();
+      if (!rect.width) return;
+      const fraction = Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+      const time = r.s + fraction*(r.e-r.s);
+      let left=0, right=n.blocks.length-1;
+      while (left<right) {
+        const mid=Math.floor((left+right)/2);
+        if (n.blocks[mid].e<=time) left=mid+1;
+        else right=mid;
+      }
+      if (Number(control.value)!==left) {
+        control.value=String(left);
+        control.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    };
+    control.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary || event.button!==0) return;
+      event.preventDefault();
+      control.focus({preventScroll:true});
+      control.setPointerCapture(event.pointerId);
+      scrub(event);
+    });
+    control.addEventListener('pointermove',event=>{
+      if(control.hasPointerCapture(event.pointerId)) scrub(event);
+    });
+    control.addEventListener('input',highlight);
+    highlight();
+  }
+}
+
+'use strict';
+const Transfer=(()=>{
+  const enc=new TextEncoder(),dec=new TextDecoder();
+  const b64=b=>{let s='';for(let i=0;i<b.length;i+=16384)s+=String.fromCharCode(...b.subarray(i,i+16384));return btoa(s);};
+  const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function key(password,salt){
+    const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function seal(bundle,password){
+    if(password.length<12)throw Error('Use at least 12 characters.');
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(password,salt),enc.encode(JSON.stringify(bundle)));
+    return JSON.stringify({format:'nightfolio-1',salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(data))});
+  }
+  async function unseal(box,password){
+    if(box.format!=='nightfolio-1')throw Error('Unsupported encrypted file.');
+    const salt=bin(box.salt),iv=bin(box.iv);
+    if(salt.length!==16||iv.length!==12)throw Error('Invalid encrypted file.');
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await key(password,salt),bin(box.data));
+    return JSON.parse(dec.decode(plain));
+  }
+  function csv(records){
+    const cell=v=>{let s=String(v??'');if(/^[=+@\t\r]/.test(s)||(/^[-]/.test(s)&&!/^[-]\d+(\.\d+)?$/.test(s)))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+    const rows=[['record_id','metric','source','start_utc','end_utc','start_offset_min','end_offset_min','value','unit','stage_or_activity','sample_time_utc']];
+    for(const r of records){
+      const base=[r.id,r.kind,r.source,new Date(r.s).toISOString(),new Date(r.e).toISOString(),r.so,r.eo];
+      if(r.samples?.length)for(const p of r.samples)rows.push([...base,p.v,Health.info[r.kind][1],'',new Date(p.t).toISOString()]);
+      else if(r.kind==='sleep'){
+        rows.push([...base,Health.night(r).duration,'min','sleep duration','']);
+        for(const b of r.stages||[])rows.push([r.id,'sleep stage',r.source,new Date(b.s).toISOString(),new Date(b.e).toISOString(),'','',(b.e-b.s)/60000,'min',b.stage,'']);
+      }else rows.push([...base,r.kind==='workout'?(r.e-r.s)/60000:r.value,r.kind==='workout'?'min':Health.info[r.kind][1],r.activity,'']);
+    }return rows.map(r=>r.map(cell).join(',')).join('\r\n');
+  }
+  return {seal,unseal,csv};
+})();
+if(typeof module!=='undefined')module.exports=Transfer;
+
+'use strict';
+const H=Health, $=s=>document.querySelector(s), phone=window.NightfolioPhone;
+const pages=['Overview','Sleep','Activity','Workouts','Recovery','Analytics','Health history','Insights','Settings'], today=()=>H.dateKey(Date.now());
+const pageSlug=p=>p.toLowerCase().replaceAll(' ','-');
+const empty=()=>({schema:1,records:[],states:{},status:phone?'Checking permissions':'Offline viewer'});
+let data=empty(),days=new Map(),dailyCache=new Map(),page='Overview',day=today(),range=7,metric='sleep',customStart='',customEnd='',compareDay='',workFilter='',workId='',nightId='',openedFile=null,busy=!!phone;
+let noticeTimer,activeNight=null;
+const defaults={order:['sleep','steps','rhr','hrv','distance','energy','sleepScore','active'],hidden:[],steps:8000,sleep:480,zones:[100,120,140,160]};
+let prefs=structuredClone(defaults);
+try{const saved=JSON.parse(localStorage.getItem('nightfolio-controls')||'null');if(saved)prefs={...defaults,...saved};}catch{}
+function storePrefs(){try{localStorage.setItem('nightfolio-controls',JSON.stringify(prefs));}catch{}}
+function notify(msg){$('#notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').textContent='',5500);}
+function daily(d){if(!dailyCache.has(d))dailyCache.set(d,H.daily(days,d));return dailyCache.get(d);}
+let aeTimer=0,aeKey='',aeState={res:'',at:0};
+function autoExport(force){
+  if(!phone?.autoExport||data.fixture||!data.records.length||exportOff())return;
+  const key=(data.lastSync||0)+':'+data.records.length;
+  if(!force&&key===aeKey)return;
+  clearTimeout(aeTimer);
+  aeTimer=setTimeout(()=>{
+    let res='error';
+    try{
+      const head='{"schema":1,"app":"Nightfolio","exportedAt":'+Date.now()+',"lastSync":'+(data.lastSync||0)+',"units":'+JSON.stringify(Object.fromEntries(Object.entries(H.info).map(([k,v])=>[k,v[1]])))+',"records":[\n';
+      res=String(phone.autoExport('nightfolio-health.json',head+data.records.map(r=>JSON.stringify(r)).join(',\n')+'\n]}'));
+    }catch{}
+    if(res==='ok')aeKey=key;
+    aeState={res,at:Date.now()};
+    if(page==='Settings'&&$('#autoexp'))$('#autoexp').innerHTML=autoExportRow();
+  },700);
+}
+const exportOff=()=>{try{return phone?.exportMode?.('get')==='off';}catch{return false;}};
+function autoExportRow(){
+  const s=aeState,t=s.at?new Date(s.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  const msg=exportOff()?'Claude access is off. No file is written or updated.':s.res==='ok'?'Saved at '+t+' · nightfolio-health.json':s.res==='readonly'?'Needs write access. Tap Choose folder and pick your Nightfolio folder again.':s.res==='nofolder'?'No folder chosen yet. Tap Choose folder and pick your Nightfolio folder.':s.res==='error'?'Could not write the file. Try Save now.':'Saves after every sync.';
+  return '<p class="summary">'+esc(msg)+'</p><div class="buttons">'+(exportOff()?b('aeToggle','Turn on Claude access','primary'):b('aeNow','Save now','primary')+b('native-update-folder','Choose folder')+b('aeToggle','Turn off Claude access'))+'</div>';
+}
+/* Long-term archive. Health Connect only returns about 30 days per sync, so every sync is merged into a
+   plain IndexedDB copy on this phone. Records older than THIN_DAYS lose their dense samples (heart-rate
+   traces etc.) but keep stages, totals and values. Matching records are replaced by id; archived records
+   inside a kind's freshly synced window that Health Connect no longer returns are dropped. */
+const THIN_DAYS=45, KEEP_DAYS=1100;
+const Arch=(()=>{
+  let dbp=null;
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{
+    if(!window.indexedDB)return rej(new Error('no idb'));
+    const q=indexedDB.open('nightfolio-archive',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'k'});
+    q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);
+  }));
+  const wrap=(db,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('r',mode);const out=fn(t.objectStore('r'));t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});
+  const keyOf=r=>r.source+'|'+r.kind+'|'+r.id;
+  async function all(){const db=await open();return wrap(db,'readonly',st=>st.getAll());}
+  async function merge(fresh,seed){
+    const db=await open(),old=await all(),now=Date.now();
+    const freshKeys=new Set(fresh.map(keyOf)),win={};
+    for(const r of fresh)win[r.kind]=Math.min(win[r.kind]??Infinity,r.s);
+    const oldMap=new Map(old.map(x=>[x.k,x]));
+    const drop=[],put=[];let added=0;
+    for(const x of old){
+      const r=x.r;
+      if(!freshKeys.has(x.k)&&win[r.kind]!==undefined&&r.s>=win[r.kind])drop.push(x.k);
+      else if(r.e<now-KEEP_DAYS*864e5)drop.push(x.k);
+    }
+    for(const r of fresh){const k=keyOf(r);if(!oldMap.has(k))added++;put.push({k,r});}
+    for(const r of seed||[]){const k=keyOf(r);if(oldMap.has(k)||freshKeys.has(k))continue;if(win[r.kind]!==undefined&&r.s>=win[r.kind])continue;if(r.e<now-KEEP_DAYS*864e5)continue;added++;put.push({k,r});}
+    await wrap(db,'readwrite',st=>{
+      for(const k of drop)st.delete(k);
+      for(const x of put)st.put(x);
+      for(const x of old){ // thin out old dense records once
+        const r=x.r;
+        if(!freshKeys.has(x.k)&&!drop.includes(x.k)&&r.samples&&r.e<now-THIN_DAYS*864e5){const t={...r,thin:true};delete t.samples;st.put({k:x.k,r:t});}
+      }
+    });
+    const final=await all();
+    return {records:final.map(x=>x.r).sort((a,b)=>a.s-b.s),added,dropped:drop.length};
+  }
+  async function clear(){try{const db=await open();await wrap(db,'readwrite',st=>st.clear());}catch{}}
+  return {merge,clear};
+})();
+let archState={n:0,from:0},seedDone=false;
+/* The export file in the Nightfolio folder survives an app reinstall, so its older records seed the archive once. */
+function readSeed(){
+  if(seedDone||!phone?.readExport)return [];
+  seedDone=true;
+  try{
+    const t=phone.readExport('nightfolio-health.json');if(!t)return [];
+    const j=JSON.parse(t);if(!Array.isArray(j.records))return [];
+    H.validate({schema:1,records:j.records});return j.records;
+  }catch{return [];}
+}
+function rebuild(){days=H.index(data.records);dailyCache.clear();}
+function accept(b){
+  data=H.validate(b);rebuild();busy=false;render();
+  if(data.fixture||!data.records.length||!window.indexedDB){autoExport();return;}
+  const mine=data,fresh=data.records;
+  Arch.merge(fresh,readSeed()).then(m=>{
+    if(data!==mine)return;
+    try{
+      if(m.records.length!==fresh.length||m.dropped){data=H.validate({...mine,records:m.records});rebuild();}
+      archState={n:data.records.length,from:data.records.reduce((a,r)=>Math.min(a,r.s),Infinity)};
+      render();
+    }catch{}
+    autoExport();
+  }).catch(()=>autoExport());
+}
+function labelDay(d,opt={month:'short',day:'numeric'}){return new Intl.DateTimeFormat(undefined,{...opt,timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));}
+function labelTime(t,o){return H.fmtTime(t,o);}
+const b=(action,label,cls='',extra='')=>'<button data-action="'+esc(action)+'" class="'+cls+'" '+extra+'>'+esc(label)+'</button>';
+const bi=(action,name,label,cls='',extra='')=>'<button data-action="'+esc(action)+'" class="'+cls+'" '+extra+'>'+icon(name,18)+(label?'<span>'+esc(label)+'</span>':'')+'</button>';
+const field=(name,control)=>'<label class="field">'+esc(name)+control+'</label>';
+const sel=(id,opts,selected)=>'<select id="'+id+'">'+opts.map(([v,l])=>'<option value="'+esc(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
+const row=(name,value,note='')=>'<div class="row"><div>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</div><strong>'+esc(value)+'</strong></div>';
+const heading=(name,side='')=>'<div class="sectionhead"><h2>'+esc(name)+'</h2>'+side+'</div>';
+const none=msg=>'<p class="empty">'+esc(msg)+'</p>';
+const dl=items=>'<dl class="metrics">'+items.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
+function missing(k){
+  if(busy)return 'Loading…';
+  if(!busy&&((k==='sleep'&&data.states?.sdkSleep==='Available')||(k==='steps'&&data.states?.sdkSteps==='Available')))return 'Not recorded';
+  if(['steps','distance','floors','elevation'].includes(k)&&daily(day).records.some(r=>r.kind===k)&&!H.number(daily(day).values[k]))return 'No total';
+  if(data.states?.[k]&&data.states[k]!=='Available')return data.states[k];
+  if(!data.records.length&&!data.lastSync&&!openedFile&&!data.fixture)return phone?'Waiting for sync':'Open a phone export';
+  return 'Not recorded';
+}
+const val=(k,v)=>H.number(v)?H.fmt(k,v):missing(k);
+function dateSelector(){return '<div class="navdate">'+bi('prev','chevL','','iconbtn','aria-label="Previous day"')+'<input aria-label="Journal date" id="day" type="date" min="1900-01-01" max="2100-12-31" value="'+esc(day)+'">'+bi('next','chevR','','iconbtn','aria-label="Next day"')+'</div>';}
+function bounds(){
+  if(range==='custom')return [customStart||H.plus(day,-6),customEnd||day];
+  return [H.plus(day,1-range),day];
+}
+function daysIn(a,z){
+  const list=[];
+  for(let d=a;d<=z&&list.length<3660;d=H.plus(d,1))list.push(d);
+  return list;
+}
+function trend(k,rs=bounds()){
+  const list=daysIn(...rs);
+  return graph(list.map((d,i)=>({x:i,v:daily(d).values[k],label:labelDay(d,{month:'short',day:'numeric',year:'numeric'})})),H.info[k][1],H.info[k][0],{color:k==='steps'||k==='distance'?'#6fd3c6':k==='rhr'?'#ff9d9d':'#8ab4ff'});
+}
+function periods(){
+  return '<div class="field seg-wrap"><span>Period</span><div class="seg" role="group" aria-label="Period">'+[[1,'Day'],[7,'7D'],[30,'30D'],[90,'90D'],[365,'Year'],['custom','Custom']].map(([v,l])=>'<button type="button" data-range="'+v+'" aria-pressed="'+(String(v)===String(range))+'">'+l+'</button>').join('')+'</div></div>'+(range==='custom'?field('From','<input id="from" type="date" value="'+esc(bounds()[0])+'">')+field('Through','<input id="through" type="date" value="'+esc(bounds()[1])+'">'):'');
+}
+function metricGrid(keys){
+  const {values}=daily(day);return '<div class="measuregrid">'+keys.map(k=>'<a href="#'+pageSlug(H.info[k][2])+'" data-metric-link="'+k+'"><span class="meta">'+esc(H.info[k][0])+'</span><strong class="tint-'+H.info[k][2]+'">'+esc(H.fmt(k,values[k]))+'</strong><small>'+esc(H.number(values[k])?H.info[k][2]:openedFile||phone?missing(k):'')+'</small></a>').join('')+'</div>';
+}
+function goal(k,current){
+  const target=prefs[k],fraction=H.number(current)?Math.round(current/target*100):null;
+  return '<div class="section"><div class="row"><span>'+H.info[k][0]+' goal<small>'+esc(H.fmt(k,target))+'</small></span><strong>'+esc(fraction===null?'—':fraction+'%')+'</strong></div>'+(fraction===null?'':'<progress class="goal" max="100" value="'+Math.min(100,fraction)+'" aria-label="'+H.info[k][0]+' goal progress"></progress>')+'</div>';
+}
+function numberLabel(k,v){
+  if(!H.number(v))return '—';
+  if(k==='sleep'||k==='active'){
+    const m=Math.round(v);
+    if(m<60)return m+'<small>m</small>';
+    return Math.floor(m/60)+'<small>h</small> '+String(m%60).padStart(2,'0')+'<small>m</small>';
+  }
+  return esc(H.fmt(k,v)).replace(/ (km|m|bpm|ms|%|floors|\/100)$/,' <small>$1</small>');
+}
+function weekBars(k){
+  const dates=daysIn(H.plus(day,-6),day),values=dates.map(d=>daily(d).values[k]),observed=values.filter(H.number);
+  if(!observed.length)return none('No data in the last 7 days.');
+  const top=Math.max(k==='sleep'?480:1,...observed);
+  return '<div class="weekly-summary"><strong>'+numberLabel(k,H.avg(observed))+'</strong><span>average · '+observed.length+' '+(k==='sleep'?'nights':'days')+'</span></div><div class="weekbars" role="group" aria-label="Select a day to open">'+dates.map((d,i)=>{
+    const v=values[i],has=H.number(v),label=labelDay(d,{weekday:'long',month:'short',day:'numeric'})+' · '+(has?H.fmt(k,v):'Not recorded');
+    return '<button data-date="'+d+'" class="weekbar '+(d===day?'current':'')+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="bartrack">'+(has?'<i style="height:'+Math.max(1,100*v/top)+'%"></i>':'')+'</span><small>'+labelDay(d,{day:'numeric'})+'</small></button>';
+  }).join('')+'</div><p class="meta weekscale">0 – '+esc(H.fmt(k,top))+'</p>';
+}
+function overview(){
+  if(!data.records.length&&!data.lastSync&&!openedFile){
+    return '<section class="connect-sheet"><div class="connect-mark" aria-hidden="true">'+icon(phone?'Sleep':'Health history',34)+'</div><h2>'+(phone?'Connect Samsung Health':'Open a health export')+'</h2><p>'+(phone?'Allow Health Connect access to see your sleep, activity and recovery.':'Choose the Nightfolio file you exported from your phone. It opens locally in this browser.')+'</p>'+b(phone?'settings':'open',phone?'Allow access':'Open health file','primary')+
+      (!phone?'<details><summary>Where to find the file</summary><p>On your phone, open Nightfolio Settings, choose records to export, and save an encrypted journal. Transfer the saved file to this computer.</p></details>':'')+'</section>';
+  }
+  const d=daily(day),keys=prefs.order.filter(k=>H.info[k]&&!prefs.hidden.includes(k));
+  if(!keys.length)return heading('Daily measurements',b('settings','Choose measurements','plain'));
+  const first=keys[0],s=d.main,n=s&&H.night(s),isSleep=first==='sleep',lead=isSleep?n?.duration:d.values[first];
+  const previous=daysIn(H.plus(day,-7),H.plus(day,-1));
+  function verdict(k,v){
+    if(!H.number(v))return '';
+    const obs=previous.map(date=>daily(date).values[k]).filter(H.number);
+    if(obs.length<3)return '';
+    const a=H.avg(obs),diff=v-a,n=obs.length+'-day average.';window.__vd=diff>0?'up':'down';
+    if(k==='sleep'||k==='active'){
+      const m=Math.round(Math.abs(diff));if(m<10){window.__vd='same';return '**About the same** as your '+n;}
+      return '**'+(m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+' min')+(diff>0?' more':' less')+'** than your '+n;
+    }
+    const pct=a?Math.round(Math.abs(diff)/a*100):0;
+    if(pct<3)window.__vd='same';return pct<3?'**About the same** as your '+n:'**'+pct+'% '+(diff>0?'above':'below')+'** your '+n;
+  }
+  function comparison(k){
+    const obs=previous.map(date=>daily(date).values[k]).filter(H.number);
+    return obs.length>=3?'Previous '+obs.length+' days · '+H.fmt(k,H.avg(obs))+' avg':'';
+  }
+  const focus='<section class="night-sheet"><div class="linehead"><h2>'+esc(isSleep?'Last sleep':H.info[first][0])+'</h2><a class="textlink" href="#'+pageSlug(H.info[first][2])+'">'+(isSleep?'Night detail':'Details')+icon('chevR',16)+'</a></div>'+
+    '<div class="reading">'+numberLabel(first,lead)+'</div>'+(verdict(first,lead)?'<p class="verdict">'+esc(verdict(first,lead)).replace(/\*\*(.+?)\*\*/,'<b class="hl d-'+window.__vd+'">$1</b>')+'</p>':'')+'<p class="reading-note">'+esc(isSleep?(s?'Time asleep · '+labelTime(s.s,s.so)+' – '+labelTime(s.e,s.eo)+' · '+s.source:missing('sleep')):H.number(lead)?comparison(first):missing(first))+'</p>'+
+    (isSleep&&s?stageStrip(s,n):'')+'</section>';
+  const latest=data.records.filter(r=>r.kind==='workout'&&H.dateKey(r.s,r.so)<=day).sort((a,b)=>b.s-a.s).slice(0,2);
+  const measures=keys.slice(1).map(k=>'<a class="measurement" href="#'+pageSlug(H.info[k][2])+'" data-metric-link="'+k+'"><span class="mi t-'+H.info[k][2]+'" aria-hidden="true">'+icon(H.info[k][2],19)+'</span><span>'+esc(H.info[k][0])+'<small>'+esc(H.number(d.values[k])?comparison(k):missing(k))+'</small></span><strong>'+numberLabel(k,d.values[k])+'</strong><i aria-hidden="true">'+icon('chevR',16)+'</i></a>').join('');
+  return '<div class="overview-layout">'+focus+'<section class="week-sheet"><div class="linehead"><h2>'+esc(isSleep?'Sleep this week':H.info[first][0]+' this week')+'</h2></div>'+weekBars(first)+'</section>'+
+    '<section class="daysheet"><div class="linehead"><h2>Measurements</h2>'+b('settings','Edit','plain')+'</div>'+measures+'</section>'+
+    '<div class="sidesheet"><section><div class="linehead"><h2>Recent workouts</h2><a href="#workouts" class="textlink">History'+icon('chevR',16)+'</a></div>'+workRows(latest)+'</section><section>'+heading('Goals')+goal('steps',d.values.steps)+goal('sleep',d.values.sleep)+'</section></div></div>';
+}
+function sessionClock(t,r){
+  if(t===r.s)return labelTime(t,r.so);
+  if(t===r.e)return labelTime(t,r.eo);
+  if(r.so!==r.eo)return labelTime(t,0)+' UTC';
+  return labelTime(t,r.so);
+}
+function seriesSection(r,k){
+  const pts=H.samples(data.records,k,r.s,r.e);
+  if(!pts.length)return '';
+  const vals=pts.map(p=>p.v),name=H.info[k][0],unit=H.info[k][1];
+  const qualifier=['skinAbs','nightOxygen'].includes(k)?' · source intervals plotted at their start':'';
+  return '<section class="detailchart"><h3>'+esc(name)+'</h3><p class="meta">'+esc('Average: '+H.fmt(k,H.avg(vals))+' · '+pts.length+' samples · min '+H.fmt(k,H.rangeOf(vals)[0])+' · max '+H.fmt(k,H.rangeOf(vals)[1])+qualifier)+'</p>'+
+    graph(pts.map(p=>({x:p.t,v:p.v,label:sessionClock(p.t,r)})),unit,name,{time:true,domain:[r.s,r.e]})+'</section>';
+}
+/* Nightfolio's own sleep score: a transparent 0-100 estimate, not Samsung's. Components that cannot be
+   measured for a night (no stages, incomplete coverage) are left out and the rest is rescaled. */
+function nightScore(n){
+  const asleep=n.duration,p=n.parts;
+  if(!H.number(asleep)||!(n.span>0))return null;
+  const c=[{name:'Time asleep vs goal',w:40,f:Math.min(1,asleep/Math.max(1,prefs.sleep))}];
+  if(n.efficiency!==null)c.push({name:'Sleep efficiency',w:20,f:Math.max(0,Math.min(1,(n.efficiency-70)/25))});
+  if(!(p.unknown>0)&&asleep>0&&(p.deep||p.rem)){
+    c.push({name:'Deep sleep share',w:15,f:Math.min(1,(p.deep||0)/asleep/0.15)});
+    c.push({name:'REM share',w:15,f:Math.min(1,(p.rem||0)/asleep/0.20)});
+  }
+  if(n.arousals!==null)c.push({name:'Few awakenings',w:10,f:Math.max(0,1-n.arousals/6)});
+  const max=c.reduce((a,x)=>a+x.w,0);
+  return {score:Math.round(c.reduce((a,x)=>a+x.w*x.f,0)/max*100),parts:c};
+}
+function scoreCard(n){
+  const sc=nightScore(n);if(!sc)return '';
+  const bar=c=>'<div class="stagebar"><div class="sb-head"><span>'+esc(c.name)+'</span><span>'+Math.round(c.w*c.f)+' / '+c.w+'</span></div><div class="sb-track" aria-hidden="true"><i style="width:'+Math.max(2,c.f*100).toFixed(1)+'%;background:#8ab4ff"></i></div></div>';
+  return '<section class="s-card"><h2>Nightfolio score <span class="meta">· '+sc.score+' / 100</span></h2>'+sc.parts.map(bar).join('')+'<p class="meta tilenote">Our own estimate from time asleep against your goal, efficiency, deep and REM share and awakenings. It is not the Samsung Sleep Score.</p></section>';
+}
+function sleepDetail(s,n,d,linkedScore){
+  const score=H.number(linkedScore)?Math.round(linkedScore):null;
+  const parts=n.parts,awakeM=(parts.awake||0)+(parts['out of bed']||0),lightM=(parts.light||0)+(parts.sleeping||0);
+  const range=labelTime(s.s,s.so)+' – '+labelTime(s.e,s.eo);
+  const mins=m=>H.number(m)?numberLabel('sleep',m):'—';
+  const short=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m';};
+  const head='<section class="sleep-head"><div class="sh-score">'+(score!==null?'<b>'+score+'</b><span>Sleep score</span>':'<b>'+mins(n.duration)+'</b><span>Time asleep</span>')+'</div>'+
+    '<p><strong>'+esc(H.fmt('sleep',n.span))+'</strong><i>|</i>Sleep time</p><p>'+esc(range)+'</p>'+
+    '<p><strong>'+esc(H.fmt('sleep',n.duration))+'</strong><i>|</i>Actual sleep time</p><p class="meta">'+esc(s.source)+'</p></section>';
+  const prev=daysIn(H.plus(day,-7),H.plus(day,-1)).map(x=>daily(x).main).filter(Boolean).map(x=>H.night(x));
+  const avgOf=f=>{const v=prev.map(f).filter(H.number);return v.length>=3?H.avg(v):null;};
+  const chip=(cur,avg,pct,lowerBetter)=>{
+    if(!H.number(cur))return '<span class="chip none">Not recorded</span>';
+    if(avg===null)return '<span class="chip none">No baseline</span>';
+    const diff=Math.round(cur-avg);
+    if(Math.abs(diff)<(pct?1:3))return '<span class="chip same">Usual</span>';
+    const up=diff>0,good=lowerBetter?!up:up;
+    return '<span class="chip '+(good?'good':'warn')+'">'+(up?'+':'−')+Math.abs(diff)+(pct?'%':'m')+' vs avg</span>';
+  };
+  const tile=(label,value,c)=>'<div class="tile"><span>'+esc(label)+'</span><b>'+value+'</b>'+c+'</div>';
+  const tiles=
+    tile('Actual sleep time',mins(n.duration),chip(n.duration,avgOf(x=>x.duration),false,false))+
+    tile('Deep sleep',mins(parts.deep||0),chip(parts.deep||0,avgOf(x=>x.parts.deep||0),false,false))+
+    tile('REM sleep',mins(parts.rem||0),chip(parts.rem||0,avgOf(x=>x.parts.rem||0),false,false))+
+    tile('Awake',Math.round(awakeM)+'<small>m</small>',chip(awakeM,avgOf(x=>(x.parts.awake||0)+(x.parts['out of bed']||0)),false,true))+
+    tile('Sleep latency',n.latency===null?'—':Math.round(n.latency)+'<small>m</small>',chip(n.latency===null?null:n.latency,avgOf(x=>x.latency),false,true))+
+    tile('Efficiency',n.efficiency===null?'—':n.efficiency.toFixed(0)+'<small>%</small>',chip(n.efficiency===null?null:n.efficiency,avgOf(x=>x.efficiency),true,false));
+  const bar=(k,label,m)=>{const pct=n.span?m/n.span*100:0;return '<div class="stagebar"><div class="sb-head"><span style="color:'+({deep:'#9b7dff',light:'#a98bff'}[k]||palette[k])+'">'+label+' <b>'+Math.round(pct)+'%</b></span><span>'+esc(short(m))+'</span></div><div class="sb-track"><i style="width:'+Math.max(2,pct).toFixed(1)+'%;background:'+palette[k]+'"></i></div></div>';};
+  const bars=(awakeM>0?bar('awake','Awake',awakeM):'')+(parts.rem>0?bar('rem','REM',parts.rem):'')+(lightM>0?bar('light','Light',lightM):'')+(parts.deep>0?bar('deep','Deep',parts.deep):'');
+  const series=['hr','hrv','nightOxygen','spo2','skinAbs','skin','breath'].map(k=>seriesSection(s,k)).join('');
+  const linked=H.number(linkedScore)?H.fmt('sleepScore',linkedScore):'No score linked to this session';
+  return head+scoreCard(n)+
+    '<section class="s-card"><h2>Night factors</h2><div class="tiles">'+tiles+'</div><p class="meta tilenote">vs. your last 7 nights.</p></section>'+
+    '<section class="s-card"><h2>Sleep stages</h2>'+stagesChart(s,n)+bars+'</section>'+
+    '<section class="s-card stack">'+(series||none('No heart rate or other readings for this night.'))+'</section>'+
+    '<details class="s-card"><summary>Night details</summary>'+dl([['Samsung Sleep Score',linked],['Session span',H.fmt('sleep',n.span)],['Sleep efficiency',n.efficiency===null?'Not enough data':n.efficiency.toFixed(1)+'%'],['Time to fall asleep',n.latency===null?'Not enough data':Math.round(n.latency)+' min'],['Awake or out of bed',parts.awake||parts['out of bed']||!parts.unknown?Math.round(awakeM)+' min':'Not recorded'],['Awakenings',n.arousals??'Not enough data']])+
+      dl(Object.entries(parts).map(([k,v])=>[k,Math.round(v)+' min · '+(v/n.span*100).toFixed(1)+'% of session']))+'</details>'+
+    '<details><summary>Coverage and definitions</summary><p>Unknown intervals include gaps and conflicting stages. Stage shares use the full session span. Time asleep uses the source duration when supplied, or complete stage coverage. Snoring, sleep cycles and physical time in bed are unavailable in this view.</p></details>';
+}
+function sleepPage(){
+  const d=daily(day),s=d.sessions.find(r=>r.id===nightId)||d.main;
+  let detail='';
+  if(s){
+    const n=H.night(s);activeNight={r:s,n};
+    const linkedScore=H.number(s.officialScore)?s.officialScore:d.records.find(r=>r.kind==='sleepScore'&&(r.source===s.source&&(r.id===s.id||r.s===s.e)||Math.abs(r.s-s.e)<=3600000))?.value;
+    detail=sleepDetail(s,n,d,linkedScore);
+  }else detail=none(missing('sleep'));
+  const sessions=d.sessions.length>1?'<div class="toolbar">'+field('Session',sel('night',d.sessions.map(r=>[r.id,labelTime(r.s,r.so)+' – '+labelTime(r.e,r.eo)]),s.id))+'</div>':'';
+  const nights=daysIn(...bounds()).map(v=>daily(v).main).filter(Boolean),spread=H.clockSpread(nights);
+  return sessions+detail+heading('Sleep history')+'<div class="toolbar">'+periods()+'</div>'+trend('sleep')+dl([['Bedtime variability',spread===null?'At least two nights needed':Math.round(spread)+' min · '+nights.length+' nights'],['Previous night',val('sleep',daily(H.plus(day,-1)).values.sleep)],['Sleep goal',H.fmt('sleep',prefs.sleep)]]);
+}
+function activity(){
+  const d=daily(day);return metricGrid(['steps','distance','active','floors'])+goal('steps',d.values.steps)+heading('Activity history')+'<div class="toolbar">'+field('Measurement',sel('activityMetric',[['steps','Steps'],['distance','Distance'],['active','Active time'],['floors','Floors climbed']],['steps','distance','active','floors'].includes(metric)?metric:'steps'))+periods()+'</div>'+trend(['steps','distance','active','floors'].includes(metric)?metric:'steps')+'<details><summary>How totals are counted</summary><p>The Samsung daily step aggregate takes priority when available. Only Samsung-origin records contribute. Unresolved overlaps and interval totals that cross a day boundary are withheld. Active time uses the Samsung daily activity summary.</p></details>';
+}
+function workRows(records){return records.length?records.map(r=>'<button class="row workoutrow" data-work="'+esc(r.id)+'"><span>'+esc(r.activity||'Exercise')+'<small>'+esc(labelDay(H.dateKey(r.s,r.so))+' · '+labelTime(r.s,r.so))+'</small></span><strong>'+esc(H.fmt('active',(r.e-r.s)/H.MIN))+'</strong>'+icon('chevR',16)+'</button>').join(''):none('No workouts in this selection.');}
+function workouts(){
+  const all=data.records.filter(r=>r.kind==='workout').sort((a,b)=>b.s-a.s);
+  const w=all.find(r=>r.id===workId);
+  if(!w)return '<div class="toolbar">'+field('Activity',sel('workFilter',[['','All activities'],...[...new Set(all.map(r=>r.activity))].sort().map(v=>[v,v])],workFilter))+field('Through','<input type="date" id="workDate" value="'+esc(day)+'">')+'</div>'+workRows(all.filter(r=>(!workFilter||r.activity===workFilter)&&H.dateKey(r.s,r.so)<=day));
+  const inside=k=>data.records.filter(r=>r.kind===k&&r.s>=w.s&&r.e<=w.e);
+  const sumInside=k=>{const rr=inside(k).sort((a,b)=>a.s-b.s);return rr.length&&rr.every((r,i)=>H.number(r.value)&&(!i||rr[i-1].e<=r.s))?rr.reduce((a,r)=>a+r.value,0):null;};
+  const dist=sumInside('distance'),duration=(w.e-w.s)/H.MIN,hr=H.samples(data.records,'hr',w.s,w.e),other=all.filter(r=>r.id!==w.id&&r.activity===w.activity&&r.e<=w.s);
+  const zoneCounts=prefs.zones.map(()=>0).concat(0);for(const p of hr){let i=prefs.zones.findIndex(t=>p.v<t);zoneCounts[i<0?4:i]++;}
+  return bi('allWork','chevL','Workout history','plain')+heading(w.activity||'Exercise')+'<div class="large">'+esc(H.fmt('active',duration))+'</div><p>'+esc(labelDay(H.dateKey(w.s,w.so))+' · '+labelTime(w.s,w.so)+' – '+labelTime(w.e,w.eo)+' · '+w.source)+'</p>'+
+    dl([['Recorded distance inside session',val('distance',dist)],['Elapsed pace',dist>0&&Math.abs(H.union(inside('distance'))-duration)<1/60000?(duration/(dist/1000)).toFixed(2)+' min/km':'Insufficient distance'],['Elevation inside session',val('elevation',sumInside('elevation'))],['Previous '+(w.activity||'exercise')+' duration',other.length?H.fmt('active',(other[0].e-other[0].s)/H.MIN):'No prior matching activity']])+
+    ['hr','speed','cadence','cycleCadence','vo2'].map(k=>seriesSection(w,k)).join('')+
+    heading('Heart rate zones')+(hr.length?dl(zoneCounts.map((v,i)=>[(i===0?'Below '+prefs.zones[0]:i===4?prefs.zones[3]+' and above':prefs.zones[i-1]+'–<'+prefs.zones[i])+' bpm',v+' of '+hr.length+' samples'])):none('No heart rate samples for this workout.'))+
+    heading('Recorded splits')+(w.laps?.length?dl(w.laps.map((l,i)=>['Lap '+(i+1),H.fmt('active',(l.e-l.s)/H.MIN)+(H.number(l.m)?' · '+H.fmt('distance',l.m):'')])):none('No laps in the source record.'))+(phone&&w.routeAvailable?heading('Workout route')+b('route','Request route for this workout')+'<div id="routeDrawing"></div>':'');
+}
+function recovery(){
+  const v=daily(day).values;return '<section class="panel"><div class="eyebrow">Energy score</div><div class="large tint-Recovery">'+esc(H.fmt('energy',v.energy))+'</div><p>'+esc(H.number(v.energy)?'From Samsung Health':missing('energy'))+'</p></section>'+
+    heading('Supporting measurements')+metricGrid(['rhr','hrv','sleep','steps'])+heading('Personal baseline')+'<div class="toolbar">'+periods()+'</div>'+dl(['rhr','hrv','sleep','steps'].map(k=>{const values=daysIn(...bounds()).map(d=>daily(d).values[k]).filter(H.number);return [H.info[k][0],values.length?H.fmt(k,H.avg(values))+' · '+values.length+' observed days':'Not recorded'];}))+trend('rhr');
+}
+const tracked=['sleep','steps','distance','active','rhr','hrv','energy','sleepScore','floors','workout'];
+function analytics(){
+  const k=tracked.includes(metric)?metric:'sleep';const ds=daysIn(...bounds()),series=ds.map(d=>daily(d).values),values=series.map(v=>v[k]).filter(H.number);
+  const compare=compareDay||H.plus(bounds()[0],-1),priorDays=daysIn(H.plus(compare,1-ds.length),compare),prior=priorDays.map(d=>daily(d).values[k]).filter(H.number);
+  const correlation=(x,y)=>{const c=H.corr(series.map(v=>[v[x],v[y]]));return c.r===null?c.n+' matched days · insufficient variation or coverage':c.r.toFixed(2)+' Pearson r · '+c.n+' matched days';};
+  return '<div class="toolbar">'+field('Measurement',sel('measure',tracked.map(k=>[k,H.info[k][0]]),k))+periods()+'</div><div class="panel">'+trend(k)+'</div>'+
+    heading('Period comparison')+'<div class="toolbar">'+field('Comparison period ends','<input id="compare" type="date" value="'+esc(compare)+'">')+'</div>'+dl([
+      [bounds().join(' – '),values.length?H.fmt(k,H.avg(values))+' average · '+values.length+' days':'No observations'],
+      [[priorDays[0],compare].join(' – '),prior.length?H.fmt(k,H.avg(prior))+' average · '+prior.length+' days':'No observations'],
+      ['Highest recorded daily value',values.length?H.fmt(k,Math.max(...values)):'Not recorded']])+
+    heading('Associations')+dl([['Steps and sleep duration',correlation('steps','sleep')],['Sleep duration and resting heart rate',correlation('sleep','rhr')]])+
+    '<p class="meta">Compares days that have both values, using the wake date for sleep. Needs 10 or more days. Correlation is not cause.</p>';
+}
+function history(){
+  const start=day.slice(0,7)+'-01',month=new Date(start+'T12:00:00Z').getUTCMonth(),offset=(new Date(start+'T12:00:00Z').getUTCDay()+6)%7;
+  let cells=['M','T','W','T','F','S','S'].map(d=>'<small>'+d+'</small>').join('')+'<span></span>'.repeat(offset);
+  for(let d=start;new Date(d+'T12:00:00Z').getUTCMonth()===month;d=H.plus(d,1)){
+    const n=(days.get(d)||[]).length;cells+='<button class="'+(n?(n<=5?'has few ':n<=15?'has some ':'has many '):'')+(d===day?'sel':'')+'" data-date="'+d+'" aria-label="'+d+', '+n+' records" title="'+n+' records">'+Number(d.slice(-2))+'</button>';
+  }
+  return heading(labelDay(day,{month:'long',year:'numeric'}))+'<p class="meta">Darker days have more records.</p><div class="heat">'+cells+'</div>'+heading(labelDay(day,{weekday:'long',month:'long',day:'numeric'}))+metricGrid(['sleep','steps','distance','rhr','workout','energy'])+b('overview','Open daily overview','plain');
+}
+const signedMin=m=>(m<0?'−':'+')+H.fmt('sleep',Math.abs(Math.round(m)));
+function patternRow(title,prs,hiLabel,loLabel,f){
+  const head='<div class="pattern"><span class="ptitle">'+esc(title)+'</span>';
+  if(prs.length<10)return head+'<small>Needs 10 or more nights with both values. Have '+prs.length+'.</small></div>';
+  const mid=H.avg(prs.map(p=>p[0])),hi=prs.filter(p=>p[0]>=mid).map(p=>p[1]),lo=prs.filter(p=>p[0]<mid).map(p=>p[1]);
+  if(hi.length<3||lo.length<3)return head+'<small>Not enough variation yet. '+prs.length+' nights.</small></div>';
+  const cell=(l,v)=>'<span class="pcell"><small>'+esc(l)+'</small><b>'+esc(f(v))+'</b></span>';
+  return head+'<div class="pvals">'+cell(hiLabel,H.avg(hi))+cell(loLabel,H.avg(lo))+'</div><small>'+prs.length+' nights</small></div>';
+}
+function insights(){
+  const [a,z]=bounds(),ds=daysIn(a,z),len=ds.length;
+  const info=d=>{const m=daily(d).main;if(!m)return null;const n=H.night(m);return {d,m,n,sc:nightScore(n)};};
+  const nights=ds.map(info).filter(Boolean),prev=daysIn(H.plus(a,-len),H.plus(a,-1)).map(info).filter(Boolean);
+  const mean=(l,f)=>{const v=l.map(f).filter(H.number);return v.length?H.avg(v):null;};
+  const cur=mean(nights,x=>x.n.duration),pre=mean(prev,x=>x.n.duration),cs=mean(nights,x=>x.sc?.score),ps=mean(prev,x=>x.sc?.score);
+  const chip=(c,p,tol,txt)=>c===null||p===null?'':Math.abs(c-p)<tol?'<span class="chip same">Same as before</span>':'<span class="chip '+(c>p?'good':'warn')+'">'+txt(c-p)+'</span>';
+  const head=nights.length?
+    '<section class="s-card"><h2>This period</h2><div class="tiles">'+
+      '<div class="tile"><span>Average time asleep</span><b>'+numberLabel('sleep',cur)+'</b>'+chip(cur,pre,10,d=>signedMin(d)+' vs previous')+'</div>'+
+      '<div class="tile"><span>Average score</span><b>'+(cs===null?'—':Math.round(cs)+'<small>/100</small>')+'</b>'+chip(cs,ps,2,d=>(d>0?'+':'−')+Math.abs(Math.round(d))+' vs previous')+'</div></div>'+
+      '<p class="meta tilenote">'+nights.length+' observed nights. Previous period: the same number of days before.</p></section>':
+    none('No measured sleep in this period.');
+  const wk=daysIn(H.plus(day,-6),day).map(info).filter(x=>x&&H.number(x.n.duration));
+  const bal=wk.reduce((t,x)=>t+x.n.duration-prefs.sleep,0);
+  const reg=f=>nights.length>=3?H.clockSpread(nights.map(f)):null;
+  const word=v=>v===null?'Needs 3 nights':(v<30?'Very regular':v<60?'Fairly regular':'Irregular')+' · ±'+Math.round(v)+' min';
+  const ranked=nights.filter(x=>x.sc).sort((x,y)=>y.sc.score-x.sc.score);
+  const night=x=>row(labelDay(x.d,{weekday:'short',month:'short',day:'numeric'}),x.sc.score+' / 100',H.fmt('sleep',x.n.duration)+' asleep');
+  const long=daysIn(H.plus(day,-89),day);
+  const pairs=f=>long.map(f).filter(p=>p&&H.number(p[0])&&H.number(p[1]));
+  const fh=v=>H.fmt('sleep',v);
+  const patterns='<div class="patterns">'+
+    patternRow('Steps the day before and time asleep',pairs(d=>[daily(H.plus(d,-1)).values.steps,daily(d).values.sleep]),'After busier days','After quieter days',fh)+
+    patternRow('Workout the day before and deep sleep',pairs(d=>{const n=info(d);return n?[daily(H.plus(d,-1)).values.workout?1:0,n.n.parts.deep||0]:null;}),'After a workout','After a rest day',v=>Math.round(v)+' min')+
+    patternRow('Time asleep and resting heart rate',pairs(d=>[daily(d).values.sleep,daily(d).values.rhr]),'Longer nights','Shorter nights',v=>Math.round(v)+' bpm')+'</div>';
+  return '<p>Based on your records on this phone.</p><div class="toolbar">'+periods()+'</div>'+head+
+    heading('Sleep balance')+dl([['Last 7 nights vs your goal',wk.length>=3?signedMin(bal)+' · '+wk.length+' nights':'Needs 3 nights'],['Bedtime',word(reg(x=>x.m))],['Wake time',word(reg(x=>({s:x.m.e,so:x.m.eo})))]])+
+    heading('Best and worst night')+(ranked.length>=2?night(ranked[0])+night(ranked.at(-1)):none('Needs at least two scored nights in this period.'))+
+    heading('Patterns · last 90 days')+patterns+'<p class="meta">Averages for days above and below your own typical level. These are patterns in your data, not causes.</p>'+
+    heading('Recorded health')+dl(['rhr','steps'].map(k=>{const vals=ds.map(d=>daily(d).values[k]).filter(H.number);return [H.info[k][0],vals.length?H.fmt(k,H.avg(vals))+' · '+vals.length+' observed days':'Not recorded'];}));
+}
+const upd=window.NightfolioUpdate;
+let U={stage:'idle'},lastNote='';
+try{if(upd)U=JSON.parse(upd.state());}catch{}
+function updView(){
+  if(!upd)return null;
+  const s=U.stage||'idle';
+  if(s==='installing')return{t:'Installing…',ic:'refresh',c:'busy',dis:1,a:'',l:'Installing the update'};
+  if(s==='downloading')return{t:'Downloading '+(U.progress||0)+'%',ic:'download',c:'busy dl',dis:1,a:'',l:'Downloading the update',p:(U.progress||0)+'%'};
+  if(s==='checking')return{t:'Checking…',ic:'refresh',c:'busy',dis:1,a:'',l:'Checking for an update'};
+  if(s==='ready')return{t:'Update to '+(U.latest||'new version'),ic:'download',c:'ready',a:'nf-install',l:'Install version '+(U.latest||'')};
+  if(s==='error')return{t:'Update failed · Retry',ic:'info',c:'err',a:'nf-check',l:'Update failed. Try again'};
+  if(U.ui==='ready')return{t:'Restart to apply',ic:'refresh',c:'ready',a:'nf-applyui',l:'Restart Nightfolio to use the new interface'};
+  if(s==='uptodate')return{t:'Up to date',ic:'check',c:'ok',a:'nf-check',l:'Nightfolio is up to date. Check again'};
+  return{t:'Check for update',ic:'download',c:'',a:'nf-check',l:'Check for an app update'};
+}
+function nfUpdate(a){
+  if(!upd)return false;
+  try{
+    if(a==='nf-check'){U={...U,stage:'checking',error:null};upd.check();}
+    else if(a==='nf-install'){U={...U,stage:'installing'};upd.install();}
+    else if(a==='nf-applyui')upd.applyUi();
+    else return false;
+  }catch{return true;}
+  renderUpdateUi();return true;
+}
+function renderUpdateUi(){
+  if($('#barActions'))$('#barActions').innerHTML=updBtn();
+  if($('#railfoot'))$('#railfoot').innerHTML=updBtn();
+  if(page==='Settings'&&$('#updates'))$('#updates').innerHTML=appUpdates();
+}
+window.nfUpdateChanged=s=>{
+  try{U=typeof s==='string'?JSON.parse(s):s;}catch{return;}
+  if(U.note&&U.note!==lastNote)notify(U.note);lastNote=U.note||'';
+  renderUpdateUi();
+};
+function appUpdates(){
+  if(upd){
+    const v=updView(),st=U.stage||'idle';
+    let old={};try{if(phone?.updateInfo)old=JSON.parse(phone.updateInfo());}catch{}
+    const msg=st==='error'?'Could not '+(U.errorStage==='install'?'install':'check for')+' the update: '+(U.error||'unknown problem')+'.':
+      st==='ready'?'Version '+(U.latest||'')+' is downloaded and checked. Tap Update to install it. Your records stay on the phone.':
+      st==='downloading'?'Downloading version '+(U.latest||'')+' ('+(U.progress||0)+'%).':
+      st==='installing'?'Handing the update to Android. If it asks, tap Install.':
+      U.ui==='ready'?'A new look is downloaded. Restart Nightfolio to use it. No install needed.':
+      st==='uptodate'?'You have the newest version.':'Not checked yet.';
+    return '<section class="section"><div class="update-card"><h3>App update<span class="ver">v'+esc(U.installed||'')+(U.uiCode?' · interface '+U.uiCode:'')+'</span></h3>'+
+      '<p class="summary">Nightfolio looks for a new version when you open it (at most every 6 hours) and downloads it. Tap the Update button at the top to install it. Small changes to how the app looks arrive without installing anything.</p>'+
+      '<div class="update-status" role="status">'+icon(st==='error'?'info':'check',18)+'<span>'+esc(msg)+'</span></div><div class="buttons">'+
+      '<button data-action="'+(v.a||'')+'" class="primary" '+(v.dis?'disabled':'')+'>'+icon(v.ic,18)+'<span>'+esc(v.t)+'</span></button>'+
+      (phone?.updateInfo?bi('native-update','folder','Install from a folder','secondary',v.dis?'disabled':'')+(old.folder?bi('native-update-folder','folder','Change folder','secondary',v.dis?'disabled':''):''):'')+'</div>'+
+      (old.message?'<p class="meta">'+esc(old.message)+'</p>':'')+'</div></section>';
+  }
+  if(!phone?.updateInfo)return '';
+  let info={};try{info=JSON.parse(phone.updateInfo());}catch{}
+  const hint=info.folder?'Folder set. Not checked yet.':'No folder set.';
+  const off=info.checking?'disabled':'';
+  return '<section class="section"><div class="update-card"><h3>App update<span class="ver">v'+esc(info.version||'')+'</span></h3>'+
+    '<p class="summary">Nightfolio looks for a new version when you open it (at most every 6 hours), downloads it and asks before installing. The steps below are the manual way, from a file on this phone.</p>'+
+    '<ol class="update-steps"><li><span>Save the new <b>Nightfolio-1.x.x.apk</b> in '+(info.folder?'your updates folder':'any folder on this phone')+'. Several versions can stay there; the newest one is used.</span></li><li><span>Tap <b>Check for update</b>'+(info.folder?'':' and pick that folder')+'.</span></li><li><span>Tap Install when Android asks. Your data is kept.</span></li></ol>'+
+    '<div class="update-status" role="status">'+icon('info',18)+'<span>'+esc(info.message||hint)+'</span></div><div class="buttons">'+
+    bi('native-update','download',info.checking?'Checking…':'Check for update','primary',off)+
+    (info.folder?bi('native-update-folder','folder','Change folder','secondary',off):'')+'</div></div></section>';
+}
+let lastUpdMsg='';
+window.phoneUpdateChanged=()=>{
+  autoExport(true);
+  if(page==='Settings'&&$('#updates'))$('#updates').innerHTML=appUpdates();
+  try{const i=JSON.parse(phone.updateInfo());if(i.message&&i.message!==lastUpdMsg&&page!=='Settings')notify(i.message);lastUpdMsg=i.message||'';}catch{}
+};
+function settings(){
+  const buttons=phone?'<div class="buttons">'+(data.paused?b('native-resume','Resume imports','primary'):['sleep','activity','recovery'].map(k=>b('native-'+k,'Allow '+k)).join(''))+b('native-manage','Manage access')+'</div>':'<p>Open an encrypted Nightfolio file saved on your phone. Records stay in this tab until you close it.</p><div class="buttons">'+b('open','Open health file','primary')+'</div>';
+  return (phone?'<div id="updates">'+appUpdates()+'</div>':'')+heading('Data connections')+'<div class="panel"><h3>'+(phone?'Health Connect':'Offline file viewer')+'</h3><p class="summary">'+esc(data.status||'Offline')+'</p>'+buttons+
+    (phone?'<div class="formrow"><div>Older history<small> Where supported by Android</small></div>'+b('native-history',data.history?'Review permission':'Allow older data')+'</div><div class="formrow"><div>Background refresh<small> About every six hours when permitted</small></div>'+b(data.background?'native-stopBackground':'native-background',data.background?'Turn off':'Turn on')+'</div>'+(data.manufacturer?'<div class="formrow"><div>Samsung scores and activity<small> Sleep Score, Energy Score, active time, blood oxygen, skin temperature. Needs Developer mode (Data SDK) on in Samsung Health.</small></div>'+b('native-manufacturer','Allow Samsung data')+'</div>':''):'')+'</div>'+
+    heading('Overview measurements')+prefs.order.filter(k=>H.info[k]).map((k,i)=>'<div class="formrow"><label class="inlinecheck"><input type="checkbox" data-hide="'+k+'" '+(prefs.hidden.includes(k)?'':'checked')+'>'+esc(H.info[k][0])+'</label><div>'+bi('up-'+k,'up','','iconbtn','aria-label="Move '+esc(H.info[k][0])+' up" '+(!i?'disabled':''))+bi('down-'+k,'down','','iconbtn','aria-label="Move '+esc(H.info[k][0])+' down" '+(i===prefs.order.length-1?'disabled':''))+'</div></div>').join('')+
+    heading('Personal targets')+'<form id="targets" class="toolbar">'+field('Step goal','<input type="number" name="steps" min="1" max="200000" required value="'+prefs.steps+'">')+field('Sleep goal · minutes','<input type="number" name="sleep" min="1" max="1440" required value="'+prefs.sleep+'">')+field('Zone boundaries · bpm','<input name="zones" aria-label="Four comma-separated heart rate zone boundaries" value="'+esc(prefs.zones.join(', '))+'" required>')+'<button>Save targets</button></form>'+
+    (phone?.autoExport?heading('Claude access')+'<div class="panel"><p>Keeps a plain JSON copy of all your records in your Nightfolio folder so Claude can read your sleep. It also updates in the background when background refresh is on, and it survives reinstalling the app.</p>'+(archState.n?'<p class="summary">History kept: '+archState.n.toLocaleString()+' records since '+esc(labelDay(H.dateKey(archState.from),{month:'short',day:'numeric',year:'numeric'}))+'. New syncs are added to it and older heart-rate traces are thinned after '+THIN_DAYS+' days.</p>':'')+'<div id="autoexp" role="status" aria-live="polite">'+autoExportRow()+'</div></div>':'')+
+    heading('File export')+'<p>Encrypted files can be opened on a desktop. CSV and JSON contain readable health records.</p>'+b('export','Export data')+
+    heading('Storage and privacy')+'<p>'+(phone?'Records from Health Connect are encrypted on this phone. The long-term history and the Claude file are stored as plain data.':'Opened health records are held in memory.')+' The app uses the internet only to look for and download its own updates; your health data is never sent anywhere.</p><div class="buttons">'+b(phone?'native-erase':'clear',phone?'Erase local records':'Close journal')+'</div>'+
+    '<details><summary>Metric access and availability</summary>'+dl(Object.keys(H.info).map(k=>[H.info[k][0],data.states?.[k]||(!phone?'Local file only':'Waiting for sync')]))+'</details>';
+}
+const primaryTabs=['Overview','Sleep','Activity','Recovery'];
+function updBtn(){
+  const v=updView();
+  if(v)return '<button data-action="'+v.a+'" class="upd '+v.c+'" '+(v.dis?'disabled aria-disabled="true" ':'')+(v.p?'style="--p:'+v.p+'" ':'')+'aria-label="'+esc(v.l)+'">'+icon(v.ic,18)+'<span>'+esc(v.t)+'</span></button>';
+  return phone?.updateInfo?'<button data-action="native-update" class="upd" aria-label="Check for app update">'+icon('download',18)+'<span>Update</span></button>':'';
+}
+function renderChrome(){
+  $('#nav').innerHTML=pages.map(p=>'<a href="#'+pageSlug(p)+'" '+(p===page?'aria-current="page"':'')+'>'+icon(p)+esc(p)+'</a>').join('');
+  $('#tabs').innerHTML=primaryTabs.map(p=>'<a href="#'+pageSlug(p)+'" '+(p===page?'aria-current="page"':'')+'><span class="pill">'+icon(p,21)+'</span>'+esc(p)+'</a>').join('')+
+    '<button data-action="more" aria-haspopup="dialog" '+(primaryTabs.includes(page)?'':'aria-current="page"')+'><span class="pill">'+icon('more',21)+'</span>More</button>';
+  $('#barActions').innerHTML=updBtn();
+  $('#railfoot').innerHTML=updBtn();
+}
+function openMore(){
+  let info=null;try{if(phone?.updateInfo)info=JSON.parse(phone.updateInfo());}catch{}
+  openDialog('<div class="sheetlist" role="navigation" aria-label="More sections" tabindex="-1" autofocus>'+['Workouts','Analytics','Health history','Insights','Settings'].map(p=>'<a href="#'+pageSlug(p)+'" '+(p===page?'aria-current="page"':'')+'>'+icon(p,21)+esc(p)+'</a>').join('')+
+    (upd?(()=>{const v=updView();return '<div class="sep"></div><button data-action="'+(v.a||'')+'" '+(v.dis?'disabled':'')+'>'+icon(v.ic,21)+esc(v.t)+'<small>v'+esc(U.installed||'')+'</small></button>';})():info?'<div class="sep"></div><button data-action="native-update">'+icon('download',21)+'Check for update<small>v'+esc(info.version||'')+'</small></button>':'')+'</div>',true);
+}
+function render(){
+  charts=[];activeNight=null;
+  $('#location').textContent=page;document.body.dataset.page=pageSlug(page);
+  renderChrome();
+  $('#device').innerHTML='<span class="dot '+(data.status==='Connected'?'on':'')+'"></span>'+esc(busy?'Refreshing':data.fixture?'Fixture journal':phone?data.status||'On device':openedFile?'File open':'Offline viewer');
+  $('#fixture').innerHTML=data.fixture?'<div class="flag">Test data</div>':'';
+  const title=page;
+  const datePages=['Overview','Sleep','Activity','Recovery','Analytics','Health history','Insights'];
+  $('#screen').innerHTML='<div class="titlebar"><div><h1>'+title+'</h1>'+''+'</div>'+(datePages.includes(page)&&(data.records.length||data.lastSync||openedFile)?dateSelector():'')+'</div>'+
+    ({Overview:overview,Sleep:sleepPage,Activity:activity,Workouts:workouts,Recovery:recovery,Analytics:analytics,'Health history':history,Insights:insights,Settings:settings}[page]());
+  $('#foot').innerHTML='<div class="statusline"><span>'+esc(data.lastSync?'Last successful sync · '+new Date(data.lastSync).toLocaleString():'Last successful sync · none')+'</span>'+(phone?bi('native-refresh','refresh','Refresh now','plain',busy?'disabled':''):b('open','Open health file','plain'))+'</div>';
+  bindCharts();bindStageChart();stageRead();document.title=page+' · Nightfolio';
+}
+function stageRead(){
+  if(!activeNight||!$('#stageAt'))return;
+  const {n,r}=activeNight,blk=n.blocks[+$('#stageAt').value];if(!blk)return;
+  const corresponding=['hr','hrv','nightOxygen','spo2','breath','skinAbs','skin'].flatMap(k=>{
+    const vals=H.samples(data.records,k,blk.s,blk.e);return vals.length?[H.info[k][0]+' '+H.fmt(k,H.avg(vals.map(p=>p.v)))+' ('+vals.length+(vals.length===1?' sample)':' samples)')]:[];});
+  $('#stageRead').textContent=[sessionClock(blk.s,r)+' – '+sessionClock(blk.e,r),stageNames[blk.stage]||blk.stage,...corresponding].join(' · ');
+}
+function openDialog(html,sheet=false){
+  $('#dialogBody').innerHTML=html;$('#modal').classList.toggle('sheet',sheet);if(!$('#modal').open)$('#modal').showModal();
+}
+function closeDialog(){if($('#modal').open)$('#modal').close();}
+$('#modal').addEventListener('close',()=>{$('#dialogBody').replaceChildren();});
+function openExport(){
+  openDialog('<h2>Export records</h2><form id="exportForm">'+field('From','<input id="expA" type="date" required value="'+(Array.from(days.keys()).sort()[0]||day)+'">')+field('Through','<input id="expZ" type="date" required value="'+day+'">')+
+    field('Measurement',sel('expKind',[['all','All records'],...Object.entries(H.info).map(([k,v])=>[k,v[0]])],'all'))+
+    field('Format',sel('expFmt',[['nightfolio','Encrypted journal'],['csv','Plaintext CSV'],['json','Plaintext JSON']],'nightfolio'))+
+    '<div id="passField">'+field('Passphrase · at least 12 characters','<input id="expPass" type="password" minlength="12" required autocomplete="new-password">')+'</div><p id="exportHint">Keep the passphrase. It cannot be recovered.</p><p id="formError" role="alert"></p><button class="primary">Save file</button></form>');
+}
+function changePage(){const newPage=pages.find(p=>pageSlug(p)===location.hash.slice(1))||'Overview';page=newPage;
+  closeDialog();render();const sc=$('#screen');sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
+function navigate(p){const h='#'+pageSlug(p);if(location.hash===h){page=p;render();}else location.hash=h;}
+function chooseFile(){if(phone){navigate('Settings');return;}$('#openFile').value='';$('#openFile').click();}
+function loaded(bundle,name){
+  H.validate(bundle);
+  if(bundle.fixture&&phone)throw Error('Test fixtures cannot be opened on this device.');
+  openedFile=name;
+  const importedDays=[...H.index(bundle.records).keys()].sort();if(importedDays.length)day=importedDays.at(-1);
+  accept({...bundle,status:'Local file open'});closeDialog();notify('Journal opened');
+}
+$('#openFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    if(file.size>64*1024*1024)throw Error('File exceeds the 64 MB import limit.');
+    const content=JSON.parse(await file.text());
+    if(content.format==='nightfolio-1'){
+      openDialog('<h2>Unlock journal</h2><p>'+esc(file.name)+'</p><form id="unlock">'+field('Passphrase','<input id="unlockPass" type="password" required autocomplete="current-password">')+'<p id="formError" role="alert"></p><button class="primary">Unlock file</button></form>');
+      $('#unlock').onsubmit=async ev=>{ev.preventDefault();const form=ev.currentTarget,btn=form.querySelector('button');btn.disabled=true;try{const bundle=await Transfer.unseal(content,$('#unlockPass').value);if(form.isConnected)loaded(bundle,file.name);}catch{if(form.isConnected)$('#formError').textContent='Unable to unlock. Check the passphrase and file.';}finally{btn.disabled=false;}};
+    }else loaded(content,file.name);
+  }catch{notify('This file could not be opened. Choose a Nightfolio export.');}
+});
+function setDay(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'||value>'2100-12-31')return;
+  day=value;nightId='';render();
+}
+document.addEventListener('click',e=>{
+  const target=e.target.closest('button,a');if(!target)return;
+  if(target.matches('.sheetlist a'))closeDialog();
+  if(target.dataset.metricLink)metric=target.dataset.metricLink;
+  if(target.dataset.date){setDay(target.dataset.date);return;}
+  if(target.dataset.range){const v=target.dataset.range;range=v==='custom'?v:+v;render();return;}
+  if(target.dataset.work){workId=target.dataset.work;navigate('Workouts');return;}
+  const a=target.dataset.action;if(!a)return;
+  if(a.startsWith('nf-')){if(a==='nf-install'||a==='nf-applyui')closeDialog();else if(a==='nf-check'){closeDialog();notify('Checking for an update…');}nfUpdate(a);return;}
+  if(a.startsWith('native-')){if(a==='native-update'){closeDialog();notify('Checking for an update…');}if(a==='native-erase')Arch.clear();phone?.action(a.slice(7));return;}
+  if(a.startsWith('up-')||a.startsWith('down-')){
+    const [dir,k]=a.split('-'),i=prefs.order.indexOf(k),j=i+(dir==='up'?-1:1);
+    if(j>=0&&j<prefs.order.length){[prefs.order[i],prefs.order[j]]=[prefs.order[j],prefs.order[i]];storePrefs();render();}return;
+  }
+  switch(a){
+    case 'more':openMore();break;
+    case 'open':chooseFile();break;
+    case 'prev':case 'next':setDay(H.plus(day,a==='prev'?-1:1));break;
+    case 'settings':navigate('Settings');break;
+    case 'sleepPage':navigate('Sleep');break;
+    case 'overview':navigate('Overview');break;
+    case 'route':if(phone&&workId)phone.route(workId);break;
+    case 'allWork':workId='';render();break;
+    case 'export':openExport();break;
+    case 'aeToggle':{try{phone.exportMode(exportOff()?'on':'off');}catch{}if(!exportOff())autoExport(true);if($('#autoexp'))$('#autoexp').innerHTML=autoExportRow();break;}
+    case 'aeNow':if(!data.records.length){notify('No records to save yet.');break;}autoExport(true);notify('Saving…');break;
+    case 'clear':openedFile=null;day=today();workId='';nightId='';accept(empty());notify('Journal closed');break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='stageAt')stageRead();});
+document.addEventListener('change',e=>{
+  const el=e.target,v=el.value;
+  if(el.dataset.hide){const k=el.dataset.hide;prefs.hidden=el.checked?prefs.hidden.filter(x=>x!==k):[...new Set([...prefs.hidden,k])];storePrefs();return;}
+  switch(el.id){
+    case 'day':case 'workDate':setDay(v);return;
+    case 'period':range=v==='custom'?v:+v;break;
+    case 'from':case 'through':{
+      const a=el.id==='from'?v:bounds()[0],z=el.id==='through'?v:bounds()[1];
+      if(!v||a>z||(Date.parse(z)-Date.parse(a))/H.DAY>=3660){notify('Choose an ordered date range of up to ten years.');render();return;}
+      customStart=a;customEnd=z;break;}
+    case 'compare':if(!v)return;compareDay=v;break;
+    case 'measure':case 'activityMetric':metric=v;break;
+    case 'workFilter':workFilter=v;break;
+    case 'night':nightId=v;break;
+    case 'expFmt':$('#passField').hidden=v!=='nightfolio';$('#expPass').required=v==='nightfolio';$('#exportHint').textContent=v==='nightfolio'?'Keep the passphrase. It cannot be recovered.':'Anyone with this file can read the selected health records.';return;
+    default:return;
+  }render();
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target;
+  if(f.id==='targets'){e.preventDefault();const fields=new FormData(f),zones=String(fields.get('zones')).split(',').map(Number);
+    if(zones.length!==4||zones.some((v,i)=>!Number.isInteger(v)||v<1||v>250||(i&&v<=zones[i-1]))){notify('Enter four increasing zone boundaries between 1 and 250 bpm.');return;}
+    prefs.steps=Number(fields.get('steps'));prefs.sleep=Number(fields.get('sleep'));prefs.zones=zones;storePrefs();notify('Targets saved');return;}
+  if(f.id!=='exportForm')return;
+  e.preventDefault();const err=$('#formError'),btn=f.querySelector('button'),a=$('#expA').value,z=$('#expZ').value,k=$('#expKind').value,fmt=$('#expFmt').value;
+  if(a>z){err.textContent='End date must be on or after the start date.';return;}
+  const rows=data.records.filter(r=>{const d=r.day||H.dateKey(r.kind==='sleep'?r.e:r.s,r.kind==='sleep'?r.eo:r.so);return d>=a&&d<=z&&(k==='all'||r.kind===k);});
+  const bundle={schema:1,fixture:!!data.fixture,lastSync:data.lastSync||0,records:rows,units:Object.fromEntries(Object.entries(H.info).map(([k,v])=>[k,v[1]]))};
+  btn.disabled=true;
+  try{const text=fmt==='nightfolio'?await Transfer.seal(bundle,$('#expPass').value):fmt==='csv'?Transfer.csv(rows):JSON.stringify(bundle,null,2);
+    if(!f.isConnected)return;const name='nightfolio.'+fmt;
+    if(phone)phone.save(name,text);else{const u=URL.createObjectURL(new Blob([text],{type:fmt==='csv'?'text/csv':'application/json'})),link=document.createElement('a');link.href=u;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+    closeDialog();if(!phone)notify('Export prepared');
+  }catch{err.textContent='Export failed. Check your passphrase and try again.';}finally{btn.disabled=false;}
+});
+window.phoneData=raw=>{try{accept(JSON.parse(raw));}catch{busy=false;accept({...empty(),status:'Invalid local records · retry'});}};
+window.phoneBusy=()=>{busy=true;render();};
+window.phoneLock=()=>{closeDialog();accept(empty());busy=true;render();};
+window.phoneRoute=(id,xy)=>{
+  const target=$('#routeDrawing');if(id!==workId||!target||!Array.isArray(xy))return;
+  const path=xy.filter(p=>p.length===2&&p.every(H.number)).map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ');
+  target.innerHTML='<svg width="100%" height="220" viewBox="0 0 220 220" role="img" aria-label="Private workout route, north up"><polyline fill="none" stroke="#8cbdbb" stroke-width="2" points="'+path+'"/></svg><p class="meta">North up · route shape only · visible for this view</p>';
+};
+window.phoneNotice=notify;
+window.phoneBack=()=>{if($('#modal').open){closeDialog();return true;}if(workId&&page==='Workouts'){workId='';render();return true;}if(page!=='Overview'){navigate('Overview');return true;}return false;};
+window.addEventListener('hashchange',changePage);changePage();
+phone?.dashboardReady?.();
+if(upd){try{if($('#nav')&&$('#nav').children.length)upd.uiOk();}catch{}}
+</script></body></html>

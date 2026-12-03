@@ -1,0 +1,6 @@
+nightfolio-ui 1
+package=dev.nightfolio.health
+uiCode=16
+minShell=15
+size=121485
+sha256=2505e21f218c661604bb9d77b0d255707dcbf6a4f41ca194f03e55ee2bbdbab3
